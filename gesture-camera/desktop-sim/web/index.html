@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>手势相机 · 桌面模拟器</title>
+<style>
+  :root { --amber: #ffb000; --bg: #111; --panel: #1c1c1e; --text: #eee; --muted: #999; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px -apple-system, "PingFang SC", sans-serif; }
+  header { padding: 10px 16px; display: flex; gap: 16px; align-items: center; border-bottom: 1px solid #333; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  main { display: flex; gap: 16px; padding: 16px; }
+  #stage { position: relative; }
+  #view { display: block; border-radius: 8px; background: #000; }
+  aside { width: 320px; display: flex; flex-direction: column; gap: 12px; }
+  .panel { background: var(--panel); border-radius: 8px; padding: 12px; }
+  .panel h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 500; }
+  .mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; white-space: pre; }
+  button { background: #2c2c2e; color: var(--text); border: 1px solid #444; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  button.on { border-color: #e33; color: #f66; }
+  #gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  #gallery img { width: 100%; border-radius: 4px; background: #000; }
+  label { display: flex; gap: 8px; align-items: center; }
+  .hint { color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button.sel { border-color: var(--amber); color: var(--amber); }
+  #modeTabs button { min-width: 64px; }
+  .row { margin-top: 8px; }
+  .row > span { color: var(--muted); font-size: 12px; display: block; margin-bottom: 4px; }
+  kbd { border: 1px solid #555; border-radius: 3px; padding: 0 4px; font-size: 11px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>手势相机 · 桌面模拟器</h1>
+  <div id="modeTabs" class="seg">
+    <button data-mode="gesture">手势</button>
+    <button data-mode="card">卡片</button>
+  </div>
+  <span id="status" class="hint">正在加载手势模型…</span>
+</header>
+<main>
+  <div id="stage">
+    <video id="video" playsinline muted style="display:none"></video>
+    <canvas id="view" width="960" height="540"></canvas>
+  </div>
+  <aside>
+    <div class="panel">
+      <h2>状态（由 gesture-core 计算）</h2>
+      <div id="state" class="mono">—</div>
+    </div>
+    <div class="panel">
+      <h2>每只手（诊断，仅供参考）</h2>
+      <div id="hands" class="mono">—</div>
+    </div>
+    <div class="panel" id="cardPanel" style="display:none">
+      <h2>卡片模式</h2>
+      <div class="row"><span>形状</span><div id="cardShapes" class="seg"></div></div>
+      <div class="row"><span>焦段</span><div id="cardFocals" class="seg"></div></div>
+      <div class="row"><span>卡片类型</span><div id="cardAnchors" class="seg">
+        <button data-anchor="HEAD">(a) 跟着头走</button>
+        <button data-anchor="WORLD">(b) 摆在世界里</button>
+      </div></div>
+      <div class="row"><button id="cardHome">卡片归位</button></div>
+      <p class="hint">捏合（拇指尖碰食指尖）卡片或右上角的把手 → 拖动卡片；一只手捏住后，另一只手在卡片边上也捏合 → 双手拉伸缩放（焦段随之变化，限 24–70mm）。<br>拍照：用<b>没有捏合</b>的那只手的拇指尖按住卡片下方快门线末端的按钮约 0.12 秒；按下后要先移开拇指才能再拍。拖动时按钮不起作用。也可以按 <kbd>空格</kbd> 拍照。<br>(b) 模式下卡片固定在空间里，人移动时焦段会变化（桌面模拟器里头不会动）。</p>
+    </div>
+    <div class="panel">
+      <h2>控制</h2>
+      <label>摄像头水平视场角 <input id="fov" type="range" min="50" max="90" value="70"> <span id="fovVal">70°</span></label>
+      <div style="display:flex; gap:8px; margin-top:8px">
+        <button id="record">● 标记片段</button>
+        <button id="reset">重置</button>
+      </div>
+      <label style="margin-top:8px" class="gestureOnly"><input id="lockLevel" type="checkbox"> 锁定水平（边框始终横平竖直，不跟手倾斜）</label>
+      <p class="hint gestureOnly">用法：双手各比一个 L，左手在左下（拇指朝右、食指朝上），右手在右上（拇指朝左、食指朝下）。白框出现后可以随意调整；整个边框（位置、大小、倾斜）稳住时，沿着边框会走一圈白色进度（约 0.8 秒），调整时进度会退回 → 走满后琥珀色锁定 → 倒计时 0.5 秒（这时可以放下手；如果比出明显不同的边框，会取消这次拍照）→ 拍照。<br>拍完一张后要先松开手势，才能拍下一张。<br>照片保存在 desktop-sim/out/photos/；整段关节数据会自动录制到 out/recordings/，遇到问题时点"标记片段"可以单独录一段，方便 Claude 定位。</p>
+    </div>
+    <div class="panel">
+      <h2>相册（模拟拍照）</h2>
+      <div id="gallery"></div>
+    </div>
+  </aside>
+</main>
+<script type="module" src="sim.js"></script>
+</body>
+</html>
