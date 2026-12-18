@@ -5,7 +5,8 @@
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
-    "build": "esbuild desktop/viewer.js --bundle --format=iife --target=chrome120 --outfile=web/viewer.bundle.js --minify --legal-comments=eof",
+    "build": "esbuild desktop/viewer.js --bundle --format=iife --target=chrome120 --outfile=web/viewer.bundle.js --minify --legal-comments=eof && npm run build:four-scenes",
+    "build:four-scenes": "esbuild web/four-scenes/preview.mjs --bundle --target=chrome120 --outfile=web/four-scenes/player.js --minify --legal-comments=eof",
     "start": "npm run build && electron ."
   },
   "devDependencies": {

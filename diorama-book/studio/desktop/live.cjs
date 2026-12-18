@@ -28,6 +28,7 @@ function observe(root,onChange){
   }
   scan();
   subscribe(stories,scan);
+  subscribe(join(stories,'visual-library.json'),()=>changed('book'));
   for(const name of ['index.html','style.css','app.js','art.js','viewer.bundle.js']){
     subscribe(join(root,'web',name),()=>changed('ui'));
   }

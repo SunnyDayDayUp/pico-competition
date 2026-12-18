@@ -3556,6 +3556,101 @@
           "approved": false
         }
       }
+    },
+    "apricot-tree": {
+      "title": "杏花树",
+      "category": "植被",
+      "detail": "归家庭院 · 暖白杏花与初生叶，独立单株。",
+      "version": "0.1",
+      "standalone": true,
+      "model": "media/283dad8709af0374f6cb714491aa1f0632190fd0f9432de047cf05f1f34cf03c.glb",
+      "preview": "media/c18e57a94756ddfa2071f5892130753b970c910c220952d063b1371068c839bf.png",
+      "triangles": 2000193,
+      "uses": {},
+      "origins": {},
+      "approved": false,
+      "history": {}
+    },
+    "water-stream": {
+      "title": "溪流",
+      "category": "水景",
+      "detail": "绕石水纹与浅水折射。动态效果由工作台实时渲染。",
+      "version": "0.1",
+      "standalone": true,
+      "model": "media/2b696d67ad2ca209da32e9532c6dd1ac0a65cf03212209792e7fc65b34a1a333.glb",
+      "preview": "media/5f237f48b1d27210d20f8ad7aa214345bd20b22730181d0b6a5bc5dfed2828ed.png",
+      "triangles": 191446,
+      "uses": {},
+      "origins": {},
+      "approved": false,
+      "history": {},
+      "water": {
+        "index": 0,
+        "maps": {
+          "mossy_rock_Diffuse": "media/4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540.jpg",
+          "mossy_rock_nor_gl": "media/232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df.jpg",
+          "rock_surface_Diffuse": "media/07edda2bbe4715b01aae2e4bac9f21f204cf4aae37b4733ef01de33281e5e60e.jpg",
+          "rock_surface_nor_gl": "media/c645af7f6a20bf77421765e6f998873834821e1950a3a0a21c5ee9ced32cecc1.jpg",
+          "forest_ground_04_Diffuse": "media/50a4dda30875020c64385261aa7e00e2155b592302fa6794165f58fae73cbd2c.jpg",
+          "forest_ground_04_nor_gl": "media/9c3a0200e02ce40edffbbf9f5f623ef08ea9b1b7812b556182ec978f88887151.jpg",
+          "river_small_rocks_Diffuse": "media/adbcaae1f1445d5b49797c71ea2c3f43ccaf7b109f933a427f0d0993d1dbbc51.jpg",
+          "river_small_rocks_nor_gl": "media/983f99bd61cdcdeb3d2ebe0cbba851fd58f249d38f9e76a25084a558ee56e8e6.jpg"
+        }
+      }
+    },
+    "water-falls": {
+      "title": "瀑布",
+      "category": "水景",
+      "detail": "分股水帘、水雾与潭面涟漪。动态效果由工作台实时渲染。",
+      "version": "0.1",
+      "standalone": true,
+      "model": "media/ff47c99f645cff1ff1a22371baca90df32cc856fcc205abc83f408d701579742.glb",
+      "preview": "media/21b6795de8e9160f2d2d4b967917b9ca72da7bfd89fb836fa32c0bbc3f2ba091.png",
+      "triangles": 236714,
+      "uses": {},
+      "origins": {},
+      "approved": false,
+      "history": {},
+      "water": {
+        "index": 1,
+        "maps": {
+          "mossy_rock_Diffuse": "media/4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540.jpg",
+          "mossy_rock_nor_gl": "media/232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df.jpg",
+          "rock_surface_Diffuse": "media/07edda2bbe4715b01aae2e4bac9f21f204cf4aae37b4733ef01de33281e5e60e.jpg",
+          "rock_surface_nor_gl": "media/c645af7f6a20bf77421765e6f998873834821e1950a3a0a21c5ee9ced32cecc1.jpg",
+          "forest_ground_04_Diffuse": "media/50a4dda30875020c64385261aa7e00e2155b592302fa6794165f58fae73cbd2c.jpg",
+          "forest_ground_04_nor_gl": "media/9c3a0200e02ce40edffbbf9f5f623ef08ea9b1b7812b556182ec978f88887151.jpg",
+          "river_small_rocks_Diffuse": "media/adbcaae1f1445d5b49797c71ea2c3f43ccaf7b109f933a427f0d0993d1dbbc51.jpg",
+          "river_small_rocks_nor_gl": "media/983f99bd61cdcdeb3d2ebe0cbba851fd58f249d38f9e76a25084a558ee56e8e6.jpg"
+        }
+      }
+    },
+    "water-lake": {
+      "title": "湖水",
+      "category": "水景",
+      "detail": "山林倒影与风浪。动态效果由工作台实时渲染。",
+      "version": "0.1",
+      "standalone": true,
+      "model": "media/9ffc19c4f99313b65eb2598b4812dac06bdcd8f6bdf0b203778e6f490b0c73e9.glb",
+      "preview": "media/1bb5c0c9d8276f066faad9b8811f36ae488021beb9bb6975cbef06c4514d7fd6.png",
+      "triangles": 172875,
+      "uses": {},
+      "origins": {},
+      "approved": false,
+      "history": {},
+      "water": {
+        "index": 2,
+        "maps": {
+          "mossy_rock_Diffuse": "media/4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540.jpg",
+          "mossy_rock_nor_gl": "media/232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df.jpg",
+          "rock_surface_Diffuse": "media/07edda2bbe4715b01aae2e4bac9f21f204cf4aae37b4733ef01de33281e5e60e.jpg",
+          "rock_surface_nor_gl": "media/c645af7f6a20bf77421765e6f998873834821e1950a3a0a21c5ee9ced32cecc1.jpg",
+          "forest_ground_04_Diffuse": "media/50a4dda30875020c64385261aa7e00e2155b592302fa6794165f58fae73cbd2c.jpg",
+          "forest_ground_04_nor_gl": "media/9c3a0200e02ce40edffbbf9f5f623ef08ea9b1b7812b556182ec978f88887151.jpg",
+          "river_small_rocks_Diffuse": "media/adbcaae1f1445d5b49797c71ea2c3f43ccaf7b109f933a427f0d0993d1dbbc51.jpg",
+          "river_small_rocks_nor_gl": "media/983f99bd61cdcdeb3d2ebe0cbba851fd58f249d38f9e76a25084a558ee56e8e6.jpg"
+        }
+      }
     }
   },
   "reviewPage": "golden-years"

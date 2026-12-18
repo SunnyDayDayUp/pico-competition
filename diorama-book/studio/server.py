@@ -1,5 +1,6 @@
 """Local editorial desk for diorama books. Python 3.9+, no external dependencies."""
 import argparse
+import visual_library
 import errno
 import hashlib
 import json
@@ -342,14 +343,14 @@ def write(folder, book):
 
 
 class Handler(BaseHTTPRequestHandler):
-    def send(self, payload, typ='application/json', code=200):
+    def send(self, payload, typ='application/json', code=200, *, embedded=False):
         if typ == 'application/json':
             payload = json.dumps(payload, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header('Content-Type', typ)
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
-        self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
+        self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors " + ("'self'" if embedded else "'none'"))
         if isinstance(payload, bytes):
             self.send_header('Content-Length', str(len(payload)))
         self.end_headers()
@@ -369,6 +370,16 @@ class Handler(BaseHTTPRequestHandler):
             if path in web:
                 name, typ = web[path]
                 return self.send((WEB / name).read_bytes(), typ)
+            # Only this read-only player can be embedded by the studio.
+            if path.startswith('/four-scenes/'):
+                name = path[len('/four-scenes/'):]
+                types = {'index.html':'text/html; charset=utf-8', 'player.js':'text/javascript',
+                         'cast.glb':'model/gltf-binary', 'chang-an.glb':'model/gltf-binary',
+                         'clean.png':'image/png', 'reference.png':'image/png'}
+                if name not in types:
+                    return self.send({}, code=404)
+                with (WEB / 'four-scenes' / name).open('rb') as fp:
+                    return self.send(fp, types[name], embedded=name == 'index.html')
             if path == '/books':
                 books = []
                 for f in sorted(STORIES.glob('*/book.json')):
@@ -392,6 +403,14 @@ class Handler(BaseHTTPRequestHandler):
             require(0 < length <= (128 if action == 'upload' else 2)*1024*1024, '数据为空或文件过大')
             raw = self.rfile.read(length)
         with LOCK:
+            if action == 'visual-library':
+                if post:
+                    settings = visual_library.save(STORIES,json.loads(raw),self.headers['X-Revision'],digest)
+                    if settings is None:
+                        return self.send({'error':'其他窗口已更新外观，请关闭编辑并刷新'},code=409)
+                else:
+                    settings = visual_library.read(STORIES)
+                return self.send(dict(settings=settings,version=digest(settings),scenes=visual_library.catalog(STORIES,IDENT)))
             book = json.loads((folder / 'book.json').read_text(encoding='utf-8'))
             if post:
                 if self.headers['X-Revision'] != digest(book):
@@ -414,7 +433,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(output, 'application/zip')
             else:
                 require(action == 'book', '路径错误')
-            response = dict(book=book, revision=digest(book), stage=stage(book))
+            settings = visual_library.read(STORIES)
+            response = dict(book=book, revision=digest(book), stage=stage(book), settings=settings, visualVersion=digest(settings))
         self.send(response)
 
     def do_GET(self):

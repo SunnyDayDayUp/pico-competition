@@ -16,6 +16,7 @@ function get(item){
 globalThis.self=globalThis;
 globalThis.createImageBitmap=async blob=>{
   const data=new DataView(await blob.arrayBuffer());
+  if(data.getUint16(0)===0xffd8){assert.equal(data.getUint16(data.byteLength-2),0xffd9);return {width:1024,height:1024}}
   assert.equal(data.getUint32(0),0x89504e47);
   return {width:data.getUint32(16),height:data.getUint32(20)};
 };
@@ -207,6 +208,13 @@ for(const [key,item] of items){
   const camera=new T.PerspectiveCamera(31,1.5,.001,50);
   scene.updateMatrixWorld(true);
   frame(camera,new T.Vector3(),new T.Vector3(),meshes,'default');
+  if(item.standalone){
+    assert.deepEqual(item.uses,{});
+    assert.deepEqual(item.origins,{});
+    assert(meshes.length && Number.isFinite(camera.position.length()) && camera.position.length()>.001,key);
+    assert.equal(item.triangles,meshes.reduce((sum,o)=>sum+(o.geometry.index||o.geometry.attributes.position).count/3*(o.isInstancedMesh?o.count:1),0));
+    continue;
+  }
   assert(meshes.length&&camera.position.length()>.001&&camera.position.length()<2,key);
   assert(item.uses[item.source]!=null);
   for(const [p,t] of Object.entries(item.uses)){

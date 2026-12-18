@@ -1,3 +1,6 @@
+import {mountWater} from './waters/preview.mjs';
+import {actor} from './bindings.mjs';
+import {paint,portraits} from './looks.mjs';
 import {frame} from './frame.mjs';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -44,6 +47,19 @@ function mount(el,opts){
   const q=s=>el.querySelector(s), view=q('.surface'),canvas=q('canvas'),select=q('select'),comment=q('.form input'),
     status=q('.mesh-status'),ref=q('img'),solo=q('[data-op=solo]'),save=q('[data-op=save]');
   if(opts.readonly)q('.form').hidden=true;
+  if(opts.previewOnly){
+    const zoom=document.createElement('span');
+    zoom.className='zoom-buttons';
+    zoom.innerHTML='<button data-op="out" aria-label="缩小">−</button><button data-op="in" aria-label="放大">＋</button>';
+    view.append(zoom);
+    q('.usage small').textContent=opts.isolate?'拖动旋转 · 滚轮缩放 · 右键平移':'点击部件局部调整 · 拖动旋转 · 滚轮缩放 · 右键平移';
+    q('[data-op=compare]').hidden=!opts.ref;
+  }
+  if(opts.focusActor||opts.isolate){
+    const focus=document.createElement('button');
+    focus.textContent=opts.isolate?'面部特写':'人物近景';focus.dataset.view=opts.isolate?'face':'actor';
+    q('[data-op=reset]').before(focus);
+  }
   if(opts.standalone){q('[data-op=compare]').textContent='对照设定';ref.alt='美术设定'}
   const bar=q('.motion-bar'),seek=q('input[type=range]'),clock=q('output'),play=q('[data-op=play]');
   const special={
@@ -87,7 +103,7 @@ function mount(el,opts){
   renderer.shadowMap.autoUpdate=false;
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(31,1,.001,50);
   const controls=new OrbitControls(camera,canvas);
-  controls.maxPolarAngle=Math.PI*.94;
+  controls.maxPolarAngle=opts.previewOnly?Math.PI:Math.PI*.94;
   controls.zoomSpeed=.86;
   const hemisphere=new T.HemisphereLight(0xfff4ed,0xaaaecb,1.55);
   scene.add(hemisphere);
@@ -131,6 +147,22 @@ function mount(el,opts){
       camera.position.fromArray(special[1]);controls.target.fromArray(special[2]);
       controls.update();render();return;
     }
+    if(which==='face'){
+      const heads=meshes.filter(o=>[26,30,51,54,74].includes(parseInt(o.name,10)));
+      if(heads.length){
+        frame(camera,controls.target,center,heads,'default');
+        camera.position.lerp(controls.target,-.16);controls.update();render();return;
+      }
+    }
+    if(which==='actor'){
+      const actors=meshes.filter(o=>actor(o,opts.context.page)===opts.focusActor
+        &&Math.abs(o.matrixWorld.determinant())>1e-16);
+      if(actors.length){
+        frame(camera,controls.target,center,actors,'default');
+        camera.position.lerp(controls.target,-.4);
+        controls.update();render();return;
+      }
+    }
     const detail=['rider','listeners'].includes(which);
     const group=detail?meshes.filter(o=>{
       const n=parseInt(o.name,10);
@@ -151,8 +183,15 @@ function mount(el,opts){
     q('.where').textContent=mark?displayName(mark.part)+'　·　'+mark.position.map(x=>(100*x).toFixed(1)).join(' / ')+' cm':'单击物件表面添加标记';
     if(mark&&mixer)q('.where').textContent+=' · '+mark.time.toFixed(1)+' 秒';
     if(mark)pin.position.fromArray(mark.position);
-    base.visible=!soloed;
+    base.visible=!soloed&&!opts.isolate;
     renderer.shadowMap.needsUpdate=true;render();
+  }
+  let picked='';
+  function allowPick(o){
+    if(!opts.onPick)return true;
+    if(!opts.onPick(o?.userData.localKey,o?displayName(o.name):''))return false;
+    picked=o?String(meshes.indexOf(o)):'';
+    return true;
   }
   function selectPart(o){
     select.value=o?String(meshes.indexOf(o)):'';
@@ -161,16 +200,18 @@ function mount(el,opts){
   }
   canvas.addEventListener('pointerdown',e=>{start=e.button===0?[e.clientX,e.clientY]:null});
   canvas.addEventListener('pointerup',e=>{
-    if(!model||!start||Math.hypot(start[0]-e.clientX,start[1]-e.clientY)>4)return;
+    if((opts.previewOnly&&!opts.onPick)||!model||!start||Math.hypot(start[0]-e.clientX,start[1]-e.clientY)>4)return;
     const r=canvas.getBoundingClientRect();
     rays.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),camera);
     const hit=rays.intersectObjects(meshes.filter(o=>o.visible),false)[0];
-    if(!hit)return;
+    if(!hit||!allowPick(hit.object))return;
     pause();
     mark={time:elapsed,solo:soloed,position:hit.point.toArray(),part:hit.object.name,camera:camera.position.toArray(),target:controls.target.toArray()};
     selectPart(hit.object);
   });
-  select.onchange=()=>{const refit=soloed;mark=null;if(!select.value)soloed=false;updateSelection();if(refit)preset(currentView||'default')};
+  select.onchange=()=>{
+    if(!allowPick(meshes[select.value])){select.value=picked;return}
+    const refit=soloed;mark=null;if(!select.value)soloed=false;updateSelection();if(refit)preset(currentView||'default')};
   function notes(){
     q('.mesh-notes').replaceChildren();
     for(const item of opts.notes()){
@@ -225,6 +266,7 @@ function mount(el,opts){
   el.onclick=async e=>{
     const b=e.target.closest('button');
     if(!b)return;
+    if(['reset','clear'].includes(b.dataset.op)&&!allowPick(null))return;
     if(b.dataset.time){
       pause();mark=null;selectPart(null);showTime(Number(b.dataset.time));
       preset(opts.farewellMotion&&elapsed<39?'listeners':currentView==='special'?'special':'default');return;
@@ -233,6 +275,12 @@ function mount(el,opts){
     if(['rider','listeners'].includes(b.dataset.view)&&soloed){soloed=false;updateSelection()}
     if(b.dataset.view)preset(b.dataset.view);
     switch(b.dataset.op){
+      case 'in':case 'out':{
+        currentView=null;
+        const distance=camera.position.distanceTo(controls.target)*(b.dataset.op==='in'?.75:1/.75);
+        camera.position.sub(controls.target).setLength(T.MathUtils.clamp(distance,controls.minDistance,controls.maxDistance)).add(controls.target);
+        controls.update();render();break;
+      }
       case 'compare':
         ref.hidden=!ref.hidden;el.classList.toggle('split',!ref.hidden);
         b.textContent=ref.hidden?(opts.standalone?'对照设定':'对照定稿'):'收起对照';resize();preset(currentView||'default');break;
@@ -261,16 +309,35 @@ function mount(el,opts){
     model=glb.scene;
     if(gone){release(model);return}
     scene.add(model);
+    if(opts.isolate&&glb.animations.length){
+      const still=new T.AnimationMixer(model);
+      still.clipAction(glb.animations[0]).play();still.setTime(opts.startAt||0);
+    }
+    if(opts.isolate==='crowd')model.rotation.y=Math.PI;
+    model.updateMatrixWorld(true);
+    const hash=opts.url.match(/([a-f0-9]{64})[.]glb$/)?.[1];
+    const groupNames=new Set();
     let count=0;
     model.traverse(o=>{
+      if(opts.isolate&&o.isLight)o.visible=false;
       if(!o.isMesh)return;
+      if(opts.isolate){
+        if(actor(o,opts.context.page,opts.context.piece)!==opts.isolate){o.visible=false;return}
+        if(['crowd','clerks'].includes(opts.isolate)){
+          groupNames.add(o.parent.name);
+          if([...groupNames].indexOf(o.parent.name)!==opts.member){o.visible=false;return}
+        }
+      }
+      if(hash&&!opts.isolate)o.userData.localKey='place-part-'+hash+'-'+meshes.length;
+      paint(o,opts.context,opts.settings||{});
       o.castShadow=o.receiveShadow=true;
       o.name ||= 'Mesh '+(meshes.length+1);
       select.add(new Option(displayName(o.name),String(meshes.length)));
       meshes.push(o);
-      count+=(o.geometry.index||o.geometry.attributes.position).count/3;
+      count+=(o.geometry.index||o.geometry.attributes.position).count/3*(o.isInstancedMesh?o.count:1);
     });
-    if(glb.animations.length){
+    if(!meshes.length)throw Error('未找到对应的人物部件');
+    if(!opts.isolate&&glb.animations.length){
       mixer=new T.AnimationMixer(model);
       const clip=glb.animations[0];
       duration=clip.duration;seek.max=duration;
@@ -279,7 +346,11 @@ function mount(el,opts){
       bar.hidden=false;showTime(0);
       q('[data-op=play]').hidden=false;
     }
-    const box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3());
+    if(opts.coverOnly){q('[data-op=compare]').textContent='对照封面';ref.alt='资产封面'}
+    const box=new T.Box3();
+    if(opts.isolate)meshes.forEach(o=>box.expandByObject(o));
+    else box.setFromObject(model);
+    const size=box.getSize(new T.Vector3());
     box.getCenter(center);
     const span=Math.max(size.x,size.y,size.z);
     pin.scale.setScalar(span*.009);
@@ -295,7 +366,11 @@ function mount(el,opts){
     if(mixer&&opts.startAt!=null){pause();showTime(opts.startAt)}
     else if(mixer&&(opts.cues||opts.reunionMotion||opts.farewellMotion)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)begin(false);
   }
+  opts.onPaint?.(settings=>{
+    opts.settings=settings;
+    meshes.forEach(o=>paint(o,opts.context,settings));render();
+  });
   load().catch(e=>{failed('模型载入失败 · '+e.message);console.error(e)});
   return ()=>{gone=true;pause();mixer?.stopAllAction();obs.disconnect();controls.dispose();release(scene);key.shadow.dispose();renderer.dispose()};
 }
-window.Rujuan3D={mount};
+window.Rujuan3D={mountWater,mount,portraits:(cards,settings)=>portraits(cards,settings,GLTFLoader,release)};

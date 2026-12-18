@@ -34,6 +34,8 @@ function fit(el){
 }
 function accept(data){
   book=data.book;
+  looks=data.settings||{};
+  lookVersion=data.visualVersion;
   const entry=books?.find(b=>base==='/api/'+b.id+'/');
   if(entry)Object.assign(entry,{title:book.title,edition:book.edition,pages:book.pages.length});
   book.checked ??= [];
@@ -47,7 +49,7 @@ async function request(action, data, label='', expected=revision){
     method:'POST',headers:{'X-Revision':expected,'X-Label':encodeURIComponent(label)},body:data instanceof File?data:JSON.stringify(data)
   });
   const res=await r.json();
-  if(r.status===409){conflict=true;const err=new Error(res.error);err.conflict=true;throw err}
+  if(r.status===409){if(action!=='visual-library')conflict=true;const err=new Error(res.error);err.conflict=true;throw err}
   if(!r.ok) throw Error(res.error || '保存失败，请检查服务');
   return res;
 }
@@ -239,30 +241,64 @@ function renderLibrary(){
     return btn('frompiece:'+p,esc(pageLabel(id))+' · '+t+' 秒'+(stale?' · 已改版':''),'',p<0||stale);
   });
   const nav=list.filter(([k,v])=>matchesPiece(k,v)).map(([k])=>k),i=nav.indexOf(key);
-  const reference=book.samples?.[a.reference]?.image||asset(a.source+'-mini').image;
+  const reference=a.standalone?a.preview:book.samples?.[a.reference]?.image||asset(a.source+'-mini').image;
   const stale=isStale(a);
   $('#sheet').innerHTML=`<div class="between piece-nav"><div class="row">${btn('backpieces','← 资产库','flat')}<small>${esc(a.category)}　/　${esc(a.title)}</small></div>
     <div class="row">${btn('adjacent:'+nav[i-1],'上一件','flat',i<1)}${btn('adjacent:'+nav[i+1],'下一件','flat',i<0||i+1>=nav.length)}
     ${old?'':btn('piececheck:'+key,a.approved?'撤销确认':'确认此资产',a.approved?'':'primary',!a.approved&&stale)}</div></div>
     <section class="mesh" id="collection-view"></section>
-    <section class="piece-info"><div class="between"><h2>使用场景</h2><a class="button" href="${base}${esc(a.model)}" download="${esc(key)}-v${esc(a.version)}.glb">下载独立 GLB</a></div>
-    <p>${esc(a.detail)}　${esc(pageLabel(a.source))} · ${a.uses[a.source]} 秒定格。点击场景查看完整动作。</p>
+    <section class="piece-info"><div class="between"><h2>${a.standalone?"独立资产":"使用场景"}</h2><a class="button" href="${base}${esc(a.model)}" download="${esc(key)}-v${esc(a.version)}.glb">${a.water?'下载简化静态 GLB':'下载独立 GLB'}</a></div>
+    <p>${esc(a.detail)}　${a.standalone?"尚未用于书页。":esc(pageLabel(a.source))+" · "+a.uses[a.source]+" 秒定格。点击场景查看完整动作。"}</p>
     <div class="piece-tags">${related.join('')}</div>
     ${stale?'<p class="changed">部分场景已改版，原位置保留在旧模型中。</p>':''}
     ${Object.keys(current.history||{}).length?'<div class="piece-tags">'+[current,...Object.values(current.history).reverse()].map((v,n)=>btn('pieceversion:'+n,'V'+esc(v.version)+(n?'':' · 当前'),a===v?'primary':'')).join('')+'</div>':''}
     </section>`;
   const el=$('#collection-view');
   if(!window.Rujuan3D){el.innerHTML=`<img src="${base}${esc(a.preview)}" alt="资产静帧">`;return}
+  if(a.water&&window.Rujuan3D.mountWater){
+    const host=document.createElement('section');
+    const play=btn('togglewater','查看静态模型与批注');
+    host.innerHTML='<div class="between"><h2>'+esc(a.title)+' · 动态预览</h2>'+play+'</div><div class="water-live"></div>';
+    el.before(host);
+    const toggle=host.querySelector('button'),live=host.querySelector('.water-live');
+    let dispose;
+    const show=()=>{
+      el.hidden=true;live.hidden=false;toggle.textContent='查看静态模型与批注';
+      const paths=Object.fromEntries(Object.entries(a.water.maps).map(([key,path])=>[key,base+path]));
+      dispose=window.Rujuan3D.mountWater(live,a.water.index,paths);
+    };
+    let mounted=false;
+    toggle.onclick=e=>{
+      e.stopPropagation();
+      if(!el.hidden){show();return}
+      dispose?.();dispose=null;live.replaceChildren();live.hidden=true;el.hidden=false;toggle.textContent='返回动态预览';
+      if(!mounted){mounted=true;mountStatic()}
+    };
+    sceneCleanups.push(()=>dispose?.());
+    show();return;
+  }
+  mountStatic();
+  function mountStatic(){
   sceneCleanups.push(window.Rujuan3D.mount(el,{title:a.title,version:'V'+a.version+' · '+(old?'历史版本':stale?'待同步':a.approved?'已确认':'待审阅'),
-    url:base+a.model,ref:base+reference,fallback:base+a.preview,standalone:true,readonly:old,
+    context:!old&&castPiece(key),settings:looks,url:base+a.model,ref:base+reference,coverOnly:a.standalone,fallback:base+a.preview,standalone:true,readonly:old,
     notes:()=>pieceNotes(key,a),submit:async data=>{
       if(busy||old)throw Error('请在当前版本完成保存后重试');
       busy=true;
       try{await post('model-note',{...data,key:'collection:'+key,model:a.model})}
       finally{busy=false}
     }}));
+  }
 }
-let historical=null;
+let historical=null, fourScenes=false;
+function canCompare(){
+  return tab===4 && base==='/api/sangetsuki-long/' && page().id==='golden-years';
+}
+function comparisonTabs(){
+  return '<div class="scene-switch" role="group" aria-label="榜上有名场景切换">'+
+    ['原场景','长安四景 · 四幕联排'].map((label,i)=>
+      `<button data-action="sceneview:${i}" aria-pressed="${fourScenes===Boolean(i)}">${label}</button>`
+    ).join('')+(fourScenes?'<small>独立预览 · 44 秒</small>':'')+'</div>';
+}
 function selectedScene(k){
   const a=asset(k);
   const prev=historical?.key===k&&a.prototypeHistory?.[historical.version];
@@ -297,6 +333,8 @@ function attachModels(){
     const el=document.getElementById('mesh-'+k);
     const instance=window.Rujuan3D.mount(el,{
       fallback:!a.model&&a.prototypePreview?base+a.prototypePreview:null,
+      context:a.prototype===asset(k).prototype&&k.endsWith('-mini')?sceneContext(base.split('/')[2],page().id):null,
+      settings:looks,
       url:base+model,ref:base+a.image,title:title(page())+' · '+(k.endsWith('-mini')?'微缩景观':'全景'),
       version:a.model?'GLB':sampleTitle(a),
       startAt:taskSeek?.key===k?taskSeek.time:null,
@@ -444,7 +482,12 @@ function studyPanel(k,a){
 }
 function renderAssets(){
   const p=page();
-  $('#sheet').innerHTML=`<section class="asset-heading"><div class="between"><div class="kicker">第 ${pad(at+1)} 页　/　${steps[tab-1]}</div>${tab===3?btn('overview','概念图总览'):''}</div><h1>${esc(title(p))}</h1><p class="body">${esc(p.note)}</p></section>`+
+  const tabs=canCompare()?comparisonTabs():'';
+  if(tabs && fourScenes){
+    $('#sheet').innerHTML=tabs+'<iframe class="four-scenes" title="榜上有名 · 长安四景" src="/four-scenes/index.html"></iframe>';
+    return;
+  }
+  $('#sheet').innerHTML=tabs+`<section class="asset-heading"><div class="between"><div class="kicker">第 ${pad(at+1)} 页　/　${steps[tab-1]}</div>${tab===3?btn('overview','概念图总览'):''}</div><h1>${esc(title(p))}</h1><p class="body">${esc(p.note)}</p></section>`+
     reviewKeys(p).map(k=>{
       const a=tab===4?selectedScene(k):asset(k), isMini=k.endsWith('-mini'), kind=tab===3?'image':'model';
       const showMesh=tab===4&&(a.model||a.prototype)&&window.Rujuan3D;
@@ -467,8 +510,17 @@ function renderAssets(){
 function render(){
   sceneCleanups.splice(0).forEach(dispose=>dispose());
   $('#app').classList.remove('comparison');
+  if($('#lib-edit[data-unsaved]'))setStatus('已保存');
   $('#app').classList.toggle('modelling',tab===4);
-  $('#steps').innerHTML=steps.map((s,i)=>btn('tab:'+(i+1),`<span class="num">${i+1}</span>${s}`,tab===i+1?'active':'',i+1>Math.max(stage,2))).join('');
+  $('#steps').innerHTML=[1,2,3,6,7,4,5].map(i=>{
+    const label=i===6?'人物库':i===7?'场景库':steps[i-1];
+    const icon=i===6?'<circle cx="10" cy="6" r="3.4"/><path d="M3 17c0-7.6 14-7.6 14 0"/>':'<path d="M1 16 7 5l4 7 3-5 5 9Z"/><circle cx="13" cy="3" r="1.5"/>';
+    const prefix=i>5?`<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`:`<span class="num">${i}</span>`;
+    return btn('tab:'+i,prefix+label,tab===i?'active':'',i<=5&&i>Math.max(stage,2));
+  }).join('');
+  $('#app').classList.toggle('archive',tab>5);
+  $('#app').classList.toggle('inspecting',tab>5&&archiveSelected!=null);
+  if(tab>5){renderArchive();return}
   renderRail();
   if(tab===4&&library.active&&pieces().length)renderLibrary();
   else if(tab===2) renderArt();
@@ -476,7 +528,7 @@ function render(){
   else {
     if(tab===1) renderSheet(); else renderAssets();
     renderReview();
-    attachModels();
+    if(!(canCompare() && fourScenes))attachModels();
     if(tab===4)for(const k of reviewKeys(page())){
       const el=document.getElementById('route-'+k);
       if(el)sceneCleanups.push(mountClearing(el,asset(k).motionPlan.cues));
@@ -567,7 +619,15 @@ async function act(action){
   const [cmd,arg]=action.split(':');
   const n=Number(arg);
   if(cmd==='close') return modal.close();
-  if($('#app [data-unsaved]')&&!['preview','read','mark','export','tasks'].includes(cmd)&&!confirm('有三维批注尚未保存，继续切换？'))return;
+  if($('#app [data-unsaved]')&&!['preview','read','mark','export','tasks','lib-save','lib-reset'].includes(cmd)
+      &&!confirm(tab>5?'外观修改尚未保存，放弃并切换？':'有三维批注尚未保存，继续切换？'))return;
+  if(cmd.startsWith('lib-'))return archiveAction(cmd,arg);
+  if(fourScenes && ['goto','tab','collection','prev','next','showmodel','inspect','editpage'].includes(cmd)){
+    fourScenes=false;
+    const url=new URL(location.href);
+    url.searchParams.delete('view');
+    history.replaceState(null,'',url);
+  }
   if(['tab','prev','next','goto','showmodel','inspect','editpage'].includes(cmd)){
     library.active=false;historical=null;
   }
@@ -599,6 +659,14 @@ async function act(action){
     const id=book.pages[n].id;
     taskSeek={key:id+'-mini',time:a.uses[id]};
     library.active=false;historical=null;at=n;render();window.scrollTo(0,0);return;
+  }
+  if(cmd==='sceneview' && canCompare()){
+    fourScenes=arg==='1';
+    const url=new URL(location.href);
+    if(fourScenes)url.searchParams.set('view','four-scenes');
+    else url.searchParams.delete('view');
+    history.replaceState(null,'',url);
+    render();return;
   }
   if(cmd==='sceneversion'){
     const key=page().id+'-mini';
@@ -635,7 +703,12 @@ async function act(action){
   if(cmd==='meta') return editMeta();
   if(cmd==='export') return exportText();
   if(cmd==='tab'){
-    tab=Math.min(n,Math.max(stage,2));
+    if(['#people','#places'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+    if(n>5){
+      await fetchArchive();archiveFilter='';archiveQuery='';archiveSelected=null;
+      history.replaceState(null,'',location.pathname+location.search+(n===6?'#people':'#places'));
+    }
+    tab=n>5?n:Math.min(n,Math.max(stage,2));
     if(tab===2)artMode='both';
   }
   if(cmd==='artmode')artMode=arg;
@@ -806,6 +879,18 @@ async function start(){
     }
   }
   }catch(e){console.warn(e)}
+  const jump=new URLSearchParams(location.search);
+  if(jump.has('scene')){
+    const index=book.pages.findIndex(p=>p.id===jump.get('scene'));
+    if(index>=0){
+      at=index;tab=Math.min(stage,jump.has('art')?3:4);overview=false;
+      if(jump.has('time'))taskSeek={key:page().id+'-mini',time:Number(jump.get('time'))};
+    }
+  }
+  if(['#people','#places'].includes(location.hash)){
+    await fetchArchive();tab=location.hash==='#people'?6:7;
+  }
+  fourScenes=canCompare() && jump.get('view')==='four-scenes' && !taskSeek;
   render();
   startSync();
 }
@@ -829,7 +914,7 @@ async function syncBook(manual=false){
   try{
     const before=revision, incoming=await request('book');
     if(before!==revision){missed=true;return}
-    const changed=incoming.revision!==before;
+    const changed=incoming.revision!==before||incoming.visualVersion!==lookVersion;
     if(!manual&&!changed&&!pendingUI)return;
     if(editing()){
       $('#sync').textContent='待刷新';
@@ -847,7 +932,7 @@ async function syncBook(manual=false){
     conflict=false;
     accept(incoming);
     at=Math.max(0,book.pages.findIndex(p=>p.id===id));
-    tab=Math.min(tab,Math.max(stage,2));
+    if(tab>5)await fetchArchive();else tab=Math.min(tab,Math.max(stage,2));
     if(oldStage===3&&tab===3&&stage===4)tab=4;
     render();
     if(follow)window.scrollTo(0,0);
@@ -934,4 +1019,225 @@ function taskSpace(){
     finally{busy=false;modal.inert=false}
   };
   list();
+}
+
+// Shared across editions. Scene IDs, rather than page numbers, survive reordering.
+let looks={},lookVersion,allScenes=[],castAssets={},archiveFilter='',archiveQuery='',archiveSelected=null;
+const longStory='sangetsuki-long',demoStory='sangetsuki-demo';
+const castList=[
+ ['li','李徵','主角','li-young',{'golden-years':3,unsent:5,eastbound:29,riverside:12}],
+ ['yuan','袁傪','主角','yuan',{'night-road':17,rustle:1.08,'old-friend':11,'golden-years':15,dictation:54,pearl:6,farewell:18,reunion:8}],
+ ['attendant','小吏','随行','attendant',{'night-road':17,rustle:1.26,'old-friend':11,dictation:52,pearl:1,farewell:15}],
+ ['officer','旧日同年','官署','officer',{eastbound:21}],
+ ['wife','李徵之妻','家人','family',{'golden-years':41}],
+ ['child','孩子','家人','family',{'golden-years':41}],
+ ['crowd','看榜人','群像','',{'golden-years':15}],
+ ['clerks','官署同僚','群像','',{unsent:5}]
+];
+const placeNames={road:'商於山路',town:'长安街巷',home:'离家',list:'放榜',office:'初任',return:'归家',study:'灯下书斋',hall:'官署高堂',inn:'汝水客舍',river:'溪潭与叠瀑',moon:'月夜全景'};
+function sceneContext(story,page){
+  if(![longStory,demoStory].includes(story))return {page,place:story+'-'+page};
+  const place=({'golden-years':'town',unsent:'study',eastbound:'hall',riverside:'river','night-eyes':'river'})[page]||'road';
+  return {page,place};
+}
+function castPiece(key){
+  if(!/^(yuan|li|attendant|copyist|family|officer)(-|$)/.test(key))return null;
+  return {piece:key};
+}
+async function fetchArchive(){
+  const data=await request('visual-library');
+  const src=base==='/api/'+longStory+'/'?book:books.some(b=>b.id===longStory)?
+    (await (await fetch('/api/'+longStory+'/book')).json()).book:null;
+  castAssets=src?.collection||{};
+  looks=data.settings;lookVersion=data.version;
+  allScenes=data.scenes.map((s,index)=>{
+    const main=sceneContext(s.story,s.page).place;
+    const places=s.kind==='pano'?['moon']:s.story===longStory&&s.page==='golden-years'?['town','home','list','office','return']:s.story===longStory&&s.page==='unsent'?['hall','study']:
+      s.story===longStory&&s.page==='riverside'?['inn','river']:[main];
+    return {...s,index,places,url:'/api/'+s.story+'/'};
+  });
+}
+function castScenes(person){
+  return allScenes.filter(s=>s.kind==='mini'&&s.model&&[longStory,demoStory].includes(s.story)&&Object.hasOwn(person[4],s.page));
+}
+function libraryCards(){
+  if(tab===6)return castList.map(([id,name,group,piece,times],index)=>{
+    const scenes=castScenes(castList[index]),first=scenes[0],a=castAssets[piece];
+    return {id,name,group,piece,times,index,scenes,first,a,key:'person-'+id};
+  }).filter(c=>c.first);
+  return allScenes;
+}
+function labelScene(s){return pad(s.number)+'　'+s.title+(s.kind==='pano'?' · 全景':'')}
+function renderArchive(){
+  $('#review').innerHTML='';
+  const persons=tab===6,items=libraryCards(),name=persons?'人物库':'场景库';
+  const filters=persons?[...new Set(items.map(c=>c.group))]:[...new Set(items.flatMap(c=>c.places))];
+  const matches=(c,f)=>!f||(persons?c.group===f:c.places.includes(f));
+  const nav=['',...filters].map(f=>btn('lib-filter:'+esc(f),`<span>${esc(persons?f||'全部人物':placeNames[f]||f||'全部场景')}</span><small>${items.filter(c=>matches(c,f)).length}</small>`,'lib-filter '+(archiveFilter===f?'chosen':''))).join('');
+  $('#rail').innerHTML=`<div class="book"><small>入卷　/　全部书目</small><h2>${name}</h2><div class="facts">${books.length} 个版本　·　${items.length} ${persons?'组人物':'处画面'}</div></div><div class="rail-label">${persons?'人物分组':'场景地点'}</div>${nav}`;
+  const selected=items.find(c=>c.index===archiveSelected);
+  if(selected)return renderArchiveDetail(selected);
+  $('#sheet').innerHTML=`<div class="between lib-heading"><div><h1>${esc(archiveFilter?placeNames[archiveFilter]||archiveFilter:name)}</h1><small>${persons?'同一人物的不同造型共用服饰设置':'按地点统一调整环境，点击画面查看关联页'}</small></div><input type="search" aria-label="搜索${name}" placeholder="${persons?'搜索人物或出场页':'搜索场景、地点或版本'}" value="${esc(archiveQuery)}"></div>
+    <div class="lib-grid ${persons?'people':''}"></div><p class="lib-empty" hidden>没有匹配的结果，试试其他关键词。</p>`;
+  const grid=$('.lib-grid'),cards=[],words=[];
+  for(const c of items.filter(c=>matches(c,archiveFilter))){
+    const image=persons?(c.a?'/api/'+longStory+'/'+c.a.preview:c.first.url+c.first.image):c.image?c.url+c.image:'';
+    const heading=persons?c.name:labelScene(c);
+    const meta=persons?c.group+'　·　'+c.scenes.length+' 个场景':c.edition+'　·　'+(c.places.length>2?'长安四景':c.places.map(p=>placeNames[p]||p).join(' / '));
+    const active=persons?looks[c.key]:c.places.some(p=>looks['place-'+p])||
+      (c.model&&Object.keys(looks).some(k=>k.startsWith('place-part-'+c.model.slice(6,70)+'-')));
+    const tag=active?'已调整':persons?'':c.kind==='pano'?'全景':c.model?'3D':'概念图';
+    grid.insertAdjacentHTML('beforeend',btn('lib-open:'+c.index,`<div class="lib-art">${image?`<img src="${esc(image)}" alt="${esc(heading)}">`:''}${tag?`<span>${tag}</span>`:''}</div><div class="lib-caption"><b>${esc(heading)}</b><small>${esc(meta)}</small></div>`,'lib-card'));
+    words.push([heading,meta,...(persons?c.scenes.map(s=>s.title):c.places.map(p=>placeNames[p]))].join(' ').toLowerCase());
+    if(persons)cards.push({id:c.id,piece:c.a?c.piece:'',page:c.first.page,img:grid.lastElementChild.querySelector('img'),
+      url:c.a?'/api/'+longStory+'/'+c.a.model:c.first.url+c.first.model,time:c.times[c.first.page],angle:c.id==='crowd'?Math.PI:0});
+  }
+  const search=$('.lib-heading input');
+  search.oninput=()=>{
+    archiveQuery=search.value;
+    [...grid.children].forEach((el,i)=>el.hidden=!words[i].includes(archiveQuery.trim().toLowerCase()));
+    $('.lib-empty').hidden=!!grid.querySelector('button:not([hidden])');
+  };
+  search.oninput();
+  if(cards.length&&window.Rujuan3D?.portraits)sceneCleanups.push(window.Rujuan3D.portraits(cards,looks));
+}
+const defaultLook={tint:'#326961',strength:0,light:100};
+let shownScene,paintPreview,selectedPlace,poseIndex=0;
+const poseKeys={
+  li:['li-young','li-poet','li-kneel','li-river'],
+  yuan:['yuan','yuan-riding','yuan-bow','yuan-youth'],
+  attendant:['attendant','copyist'],wife:['family'],child:['family'],officer:['officer']
+};
+function openStill(el){
+  const img=el.querySelector('img');
+  if(!img)return;
+  let scale=1,x=0,y=0,start;
+  const draw=()=>{
+    const dx=img.clientWidth*(scale-1)/2,dy=img.clientHeight*(scale-1)/2;
+    x=Math.min(dx,Math.max(-dx,x));y=Math.min(dy,Math.max(-dy,y));
+    img.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+  };
+  function zoom(f){scale=Math.min(8,Math.max(1,scale*f));draw()}
+  el.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002))};
+  el.onpointerdown=e=>{if(e.target!==img)return;img.setPointerCapture(e.pointerId);start=[e.clientX-x,e.clientY-y]};
+  el.onpointermove=e=>{if(start){x=e.clientX-start[0];y=e.clientY-start[1];draw()}};
+  el.onlostpointercapture=()=>start=null;
+  el.onclick=e=>{const op=e.target.dataset.zoom;if(op)zoom(Number(op))};
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!modal.open)$('#linked-preview.expanded .expand-view')?.click();
+});
+function renderArchiveDetail(item){
+  const person=tab===6;
+  const place=item.places?.includes(selectedPlace)?selectedPlace:item.places?.[0],key=person?item.key:'place-'+place;
+  const linked=person?item.scenes:allScenes.filter(s=>s.places.includes(place));
+  const current=linked.find(s=>s.index===shownScene)||(person?item.first:item);
+  let editKey=key,value=looks[key]||defaultLook;
+  const isolated=person&&shownScene==null;
+  const poses=(poseKeys[item.id]||[]).filter(k=>castAssets[k]);
+  const piece=poses[poseIndex],pose=castAssets[piece];
+  const variants=poses.length?poses.map(k=>castAssets[k].title.split(' · ').pop()):
+    Array.from({length:item.id==='crowd'?4:item.id==='clerks'?2:1},(_,i)=>item.name+' '+(i+1));
+  const poseBar=person?`<div class="pose-bar">${btn('lib-isolate','单人查看',isolated?'primary':'')}${isolated&&variants.length>1?variants.map((v,i)=>btn('lib-pose:'+i,esc(v),i===poseIndex?'chosen':'flat')).join(''):''}</div>`:'';
+  const previewTitle=isolated?item.name+(variants.length>1?' · '+variants[poseIndex]:''):labelScene(current);
+  const controls=current.model&&current.kind==='mini';
+  const list=linked.map(s=>btn('lib-view:'+s.index,`<span>${esc(labelScene(s))}</span><small>${esc(s.edition)}</small>`,!isolated&&s===current?'chosen':'')).join('');
+  $('#sheet').innerHTML=`<div class="between lib-heading">${btn('lib-back','← 返回'+(person?'人物库':'场景库'),'flat')}<h2>${esc(person?item.name:placeNames[place]||item.title)}</h2><div class="row">${current.image?btn('lib-art:'+current.index,'查看概念图'):''}${controls?btn('lib-scene:'+current.index,'进入 3D 景观','primary'):''}</div></div>
+  <div class="lib-detail"><div>${poseBar}<section class="mesh" id="linked-preview">${!controls&&current.image?`<div class="still-window"><img class="lib-still" draggable="false" src="${esc(current.url+current.image)}" alt="${esc(current.title)}"><span class="zoom-buttons"><button data-zoom=".75">−</button><button data-zoom="1.33">＋</button><button data-zoom="0">复位</button></span></div>`:''}</section>
+  <section><h2>关联画面 · ${linked.length}</h2><div class="lib-links">${list}</div></section></div>
+  <section id="lib-edit">${!person&&item.places.length>1?`<div class="row">${item.places.map(p=>btn('lib-zone:'+p,placeNames[p],p===place?'primary':'')).join('')}</div>`:''}
+  <h2>${person?'人物服饰':'场景环境'}</h2>
+  ${!person&&controls?'<div class="part-hint">点击画面中的部件可单独修改</div>':''}
+  ${controls?`<label>叠色<input type="color" value="${value.tint}" name="tint"></label>
+  <div class="row swatches">${['#326961','#445588','#985343','#ba8643','#663c65','#555555'].map(color=>`<button aria-label="叠色 ${color}" data-color="${color}" style="background:${color}"></button>`).join('')}</div>
+  <label>叠色强度<output></output><input type="range" name="strength" value="${value.strength}" max="100"></label>
+  <label>明暗<output></output><input type="range" name="light" value="${value.light}" min="50" max="160"></label>
+  <p>同步到 ${linked.filter(s=>s.model).length} 个当前 3D 场景。保留历史版本、概念图和源文件。</p>
+  <div class="stack">${btn('lib-save','保存并同步','primary',true)}${btn('lib-reset','恢复原始外观')}</div>`:'<p>此画面尚无独立三维模型，可进入概念图圈注。</p>'}</section></div>`;
+  const viewport=$('#linked-preview');
+  const expand=()=>{
+    const toggle=document.createElement('button');
+    toggle.className='expand-view';toggle.textContent='放大预览';
+    toggle.onclick=()=>{toggle.textContent=viewport.classList.toggle('expanded')?'退出放大 · Esc':'放大预览'};
+    (viewport.querySelector('.scene-title')||viewport).append(toggle);
+  };
+  if(!controls){openStill(viewport.querySelector('.still-window')||viewport);expand();return}
+  const panel=$('#lib-edit'),fields=Object.fromEntries([...panel.querySelectorAll('input')].map(i=>[i.name,i]));
+  const update=()=>{
+    const draft={tint:fields.tint.value,strength:+fields.strength.value,light:+fields.light.value};
+    for(const k of ['strength','light'])fields[k].previousElementSibling.value=draft[k]+'%';
+    const dirty=draft.light!==value.light||draft.strength!==value.strength||!!draft.strength&&draft.tint!==value.tint;
+    panel.toggleAttribute('data-unsaved',dirty);setStatus(dirty?'待保存':'已保存');
+    panel.querySelector('.primary[data-action="lib-save"]').disabled=!dirty;
+    paintPreview?.({...looks,[editKey]:draft});
+    return draft;
+  };
+  panel.oninput=e=>{if(e.target===fields.tint&&!+fields.strength.value)fields.strength.value=60;update()};
+  panel.onclick=e=>{
+    if(e.target.dataset.color){fields.tint.value=e.target.dataset.color;fields.strength.value=65;update()}
+  };
+  panel.resetLook=()=>{for(const k in fields)fields[k].value=defaultLook[k];update()};
+  const scope=panel.querySelector('p'),sharedText=scope.textContent;
+  const pick=(local,name)=>{
+    const next=local||key;
+    if(editKey===next)return true;
+    if(panel.hasAttribute('data-unsaved')&&!confirm('放弃未保存的外观调整并切换部件？'))return false;
+    viewport.classList.toggle('part-selected',!!local);
+    editKey=next;value=looks[editKey]||defaultLook;
+    for(const k in fields)fields[k].value=value[k];
+    panel.querySelector('h2').textContent=local?'局部修改':'场景环境';
+    panel.querySelector('.part-hint').textContent=local?name:'点击画面中的部件可单独修改';
+    scope.textContent=local?'仅作用于本页当前模型的这个部件。清除选点后可继续调整场景。':sharedText;
+    panel.querySelector('[data-action="lib-save"]').textContent=local?'保存局部修改':'保存并同步';
+    update();return true;
+  };
+  panel.saveLook=async()=>{
+    const result=await request('visual-library',{key:editKey,value:update()},'',lookVersion);
+    looks=result.settings;lookVersion=result.version;setStatus('已保存');
+    panel.removeAttribute('data-unsaved');panel.querySelector('[data-action="lib-save"]').disabled=true;
+    value=looks[editKey]||defaultLook;toast(editKey===key?'已同步到关联场景':'已保存本页部件修改');
+  };
+  paintPreview=null;
+  if(window.Rujuan3D)sceneCleanups.push(window.Rujuan3D.mount($('#linked-preview'),{
+    title:previewTitle,version:'V'+(isolated&&pose?pose.version:current.version||'')+(isolated?' · 单人模型':' · 联动预览'),
+    url:isolated&&pose?'/api/'+longStory+'/'+pose.model:current.url+current.model,
+    ref:current.image?current.url+current.image:'',readonly:true,notes:()=>[],settings:looks,
+    previewOnly:true,focusActor:person&&!isolated?item.id:null,isolate:isolated?item.id:null,member:poseIndex,
+    onPick:person?null:pick,
+    context:isolated&&pose?{piece}:sceneContext(current.story,current.page),startAt:person?item.times[current.page]:({home:3,list:15,office:25,return:41,study:24,inn:3,river:15})[place]||0,
+    onPaint:fn=>paintPreview=fn
+  }));
+  viewport.classList.toggle('can-pick',!person);
+  viewport.classList.toggle('isolated',isolated);
+  expand();update();
+}
+async function archiveAction(cmd,arg){
+  if(cmd==='lib-save')return $('#lib-edit').saveLook();
+  if(cmd==='lib-reset')return $('#lib-edit').resetLook();
+  if(cmd==='lib-filter'){archiveFilter=arg;archiveQuery='';archiveSelected=null}
+  if(cmd==='lib-isolate')shownScene=null;
+  if(cmd==='lib-pose')poseIndex=Number(arg);
+  if(cmd==='lib-open'){poseIndex=0;archiveSelected=Number(arg);selectedPlace=allScenes[archiveSelected]?.places.includes(archiveFilter)?archiveFilter:null;shownScene=null}
+  if(cmd==='lib-zone'){selectedPlace=arg;shownScene=null}
+  if(cmd==='lib-view')shownScene=Number(arg);
+  if(cmd==='lib-back')archiveSelected=null;
+  if(cmd==='lib-scene'||cmd==='lib-art'){
+    let s=allScenes[Number(arg)];
+    const art=cmd==='lib-art';
+    let time=tab===6?castList[archiveSelected][4][s.page]:null;
+    if(tab===6&&shownScene==null){
+      const pose=castAssets[poseKeys[castList[archiveSelected][0]]?.[poseIndex]];
+      const origin=allScenes.find(a=>a.story===longStory&&a.page===pose?.source&&a.kind==='mini');
+      if(origin){s=origin;time=pose.uses[s.page]}
+    }
+    if(base!==s.url){
+      const params=new URLSearchParams({book:s.story,scene:s.page});
+      if(art)params.set('art','1');else if(time!=null)params.set('time',time);
+      setTimeout(()=>location.assign('?'+params),0);return;
+    }
+    history.replaceState(null,'',location.pathname+'?book='+s.story);
+    at=book.pages.findIndex(p=>p.id===s.page);tab=art?3:4;overview=false;library.active=false;historical=null;
+    if(!art&&time!=null)taskSeek={key:s.page+'-mini',time};
+  }
+  render();window.scrollTo(0,0);
 }

@@ -17,9 +17,18 @@ export function frame(camera,target,center,meshes,which){
   const p=new Vector3();
   for(const m of meshes){
     if(!m.visible)continue;
-    const a=m.geometry.attributes.position;
-    for(let i=0;i<a.count;i++){
-      p.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld).sub(center);
+    // A shared flower prototype is local to an instance. Fit the entire cluster.
+    const corners=[];
+    if(m.isInstancedMesh){
+      if(!m.boundingBox)m.computeBoundingBox();
+      const {min,max}=m.boundingBox;
+      for(const u of [min.x,max.x])for(const v of [min.y,max.y])for(const w of [min.z,max.z])
+        corners.push(new Vector3(u,v,w));
+    }
+    const a=m.isInstancedMesh?corners:m.geometry.attributes.position;
+    for(let i=0;i<(a.count??a.length);i++){
+      if(m.isInstancedMesh)p.copy(a[i]);else p.fromBufferAttribute(a,i);
+      p.applyMatrix4(m.matrixWorld).sub(center);
       const u=p.dot(x),v=p.dot(y),w=p.dot(z);
       left=Math.min(left,u-kx*w);right=Math.max(right,u+kx*w);
       low=Math.min(low,v-ky*w);high=Math.max(high,v+ky*w);
