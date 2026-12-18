@@ -289,15 +289,19 @@ function renderLibrary(){
     }}));
   }
 }
-let historical=null, fourScenes=false;
+let historical=null, alternateScene=false;
 function canCompare(){
-  return tab===4 && base==='/api/sangetsuki-long/' && page().id==='golden-years';
+  return tab===4 && base==='/api/sangetsuki-long/' && ['night-road','golden-years'].includes(page().id);
+}
+function sceneVariant(){
+  return page().id==='night-road' ? {key:'night-road',label:'月夜山行',seconds:22} :
+    {key:'four-scenes',label:'长安四景 · 四幕联排',seconds:44};
 }
 function comparisonTabs(){
-  return '<div class="scene-switch" role="group" aria-label="榜上有名场景切换">'+
-    ['原场景','长安四景 · 四幕联排'].map((label,i)=>
-      `<button data-action="sceneview:${i}" aria-pressed="${fourScenes===Boolean(i)}">${label}</button>`
-    ).join('')+(fourScenes?'<small>独立预览 · 44 秒</small>':'')+'</div>';
+  return '<div class="scene-switch" role="group" aria-label="场景切换">'+
+    ['原场景',sceneVariant().label].map((label,i)=>
+      `<button data-action="sceneview:${i}" aria-pressed="${alternateScene===Boolean(i)}">${label}</button>`
+    ).join('')+(alternateScene?'<small>独立预览 · '+sceneVariant().seconds+' 秒</small>':'')+'</div>';
 }
 function selectedScene(k){
   const a=asset(k);
@@ -483,8 +487,8 @@ function studyPanel(k,a){
 function renderAssets(){
   const p=page();
   const tabs=canCompare()?comparisonTabs():'';
-  if(tabs && fourScenes){
-    $('#sheet').innerHTML=tabs+'<iframe class="four-scenes" title="榜上有名 · 长安四景" src="/four-scenes/index.html"></iframe>';
+  if(tabs && alternateScene){
+    $('#sheet').innerHTML=tabs+`<iframe class="four-scenes" style="${p.id==='night-road'?'height:clamp(440px,calc(100dvh - 171px),1100px)':''}" title="${sceneVariant().label}" src="/${sceneVariant().key}/index.html"></iframe>`;
     return;
   }
   $('#sheet').innerHTML=tabs+`<section class="asset-heading"><div class="between"><div class="kicker">第 ${pad(at+1)} 页　/　${steps[tab-1]}</div>${tab===3?btn('overview','概念图总览'):''}</div><h1>${esc(title(p))}</h1><p class="body">${esc(p.note)}</p></section>`+
@@ -528,7 +532,7 @@ function render(){
   else {
     if(tab===1) renderSheet(); else renderAssets();
     renderReview();
-    if(!(canCompare() && fourScenes))attachModels();
+    if(!(canCompare() && alternateScene))attachModels();
     if(tab===4)for(const k of reviewKeys(page())){
       const el=document.getElementById('route-'+k);
       if(el)sceneCleanups.push(mountClearing(el,asset(k).motionPlan.cues));
@@ -622,8 +626,8 @@ async function act(action){
   if($('#app [data-unsaved]')&&!['preview','read','mark','export','tasks','lib-save','lib-reset'].includes(cmd)
       &&!confirm(tab>5?'外观修改尚未保存，放弃并切换？':'有三维批注尚未保存，继续切换？'))return;
   if(cmd.startsWith('lib-'))return archiveAction(cmd,arg);
-  if(fourScenes && ['goto','tab','collection','prev','next','showmodel','inspect','editpage'].includes(cmd)){
-    fourScenes=false;
+  if(alternateScene && ['goto','tab','collection','prev','next','showmodel','inspect','editpage'].includes(cmd)){
+    alternateScene=false;
     const url=new URL(location.href);
     url.searchParams.delete('view');
     history.replaceState(null,'',url);
@@ -661,9 +665,9 @@ async function act(action){
     library.active=false;historical=null;at=n;render();window.scrollTo(0,0);return;
   }
   if(cmd==='sceneview' && canCompare()){
-    fourScenes=arg==='1';
+    alternateScene=arg==='1';
     const url=new URL(location.href);
-    if(fourScenes)url.searchParams.set('view','four-scenes');
+    if(alternateScene){url.searchParams.set('view',sceneVariant().key);url.searchParams.set('scene',page().id);url.searchParams.delete('time');}
     else url.searchParams.delete('view');
     history.replaceState(null,'',url);
     render();return;
@@ -890,7 +894,7 @@ async function start(){
   if(['#people','#places'].includes(location.hash)){
     await fetchArchive();tab=location.hash==='#people'?6:7;
   }
-  fourScenes=canCompare() && jump.get('view')==='four-scenes' && !taskSeek;
+  alternateScene=canCompare() && jump.get('view')===sceneVariant().key && !taskSeek;
   render();
   startSync();
 }
@@ -1077,7 +1081,7 @@ function renderArchive(){
   $('#rail').innerHTML=`<div class="book"><small>入卷　/　全部书目</small><h2>${name}</h2><div class="facts">${books.length} 个版本　·　${items.length} ${persons?'组人物':'处画面'}</div></div><div class="rail-label">${persons?'人物分组':'场景地点'}</div>${nav}`;
   const selected=items.find(c=>c.index===archiveSelected);
   if(selected)return renderArchiveDetail(selected);
-  $('#sheet').innerHTML=`<div class="between lib-heading"><div><h1>${esc(archiveFilter?placeNames[archiveFilter]||archiveFilter:name)}</h1><small>${persons?'同一人物的不同造型共用服饰设置':'按地点统一调整环境，点击画面查看关联页'}</small></div><input type="search" aria-label="搜索${name}" placeholder="${persons?'搜索人物或出场页':'搜索场景、地点或版本'}" value="${esc(archiveQuery)}"></div>
+  $('#sheet').innerHTML=`<div class="between lib-heading"><div><h1>${esc(archiveFilter?placeNames[archiveFilter]||archiveFilter:name)}</h1><small>${persons?'选择人物查看五段动作，同一人物的不同造型共用服饰设置':'按地点统一调整环境，点击画面查看关联页'}</small></div><input type="search" aria-label="搜索${name}" placeholder="${persons?'搜索人物或出场页':'搜索场景、地点或版本'}" value="${esc(archiveQuery)}"></div>
     <div class="lib-grid ${persons?'people':''}"></div><p class="lib-empty" hidden>没有匹配的结果，试试其他关键词。</p>`;
   const grid=$('.lib-grid'),cards=[],words=[];
   for(const c of items.filter(c=>matches(c,archiveFilter))){
@@ -1086,7 +1090,7 @@ function renderArchive(){
     const meta=persons?c.group+'　·　'+c.scenes.length+' 个场景':c.edition+'　·　'+(c.places.length>2?'长安四景':c.places.map(p=>placeNames[p]||p).join(' / '));
     const active=persons?looks[c.key]:c.places.some(p=>looks['place-'+p])||
       (c.model&&Object.keys(looks).some(k=>k.startsWith('place-part-'+c.model.slice(6,70)+'-')));
-    const tag=active?'已调整':persons?'':c.kind==='pano'?'全景':c.model?'3D':'概念图';
+    const tag=active?'已调整':persons?'▷ 5 个动作':c.kind==='pano'?'全景':c.model?'3D':'概念图';
     grid.insertAdjacentHTML('beforeend',btn('lib-open:'+c.index,`<div class="lib-art">${image?`<img src="${esc(image)}" alt="${esc(heading)}">`:''}${tag?`<span>${tag}</span>`:''}</div><div class="lib-caption"><b>${esc(heading)}</b><small>${esc(meta)}</small></div>`,'lib-card'));
     words.push([heading,meta,...(persons?c.scenes.map(s=>s.title):c.places.map(p=>placeNames[p]))].join(' ').toLowerCase());
     if(persons)cards.push({id:c.id,piece:c.a?c.piece:'',page:c.first.page,img:grid.lastElementChild.querySelector('img'),

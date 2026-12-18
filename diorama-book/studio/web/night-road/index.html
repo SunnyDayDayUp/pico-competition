@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>入卷 · 趁月赶路｜月夜山行</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:#fffdf7;color:#203e39;font:14px system-ui}header,footer{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:12px}strong{font:600 20px "Songti SC",serif;margin-right:auto}button,a{border:1px solid #dadbd2;color:inherit;background:transparent;padding:6px 10px;border-radius:7px;font:inherit;text-decoration:none;cursor:pointer}button:hover,a:hover{background:#eeeae0}button.on,#play{background:#1b554d;color:white}main{min-height:0;position:relative;background:#171821;overflow:hidden}canvas,img{width:100%;height:100%;position:absolute;object-fit:contain;touch-action:none}canvas{cursor:grab}canvas:active{cursor:grabbing}img{background:#171821}input{flex:1;min-width:70px;accent-color:#1b554d}output{font-variant-numeric:tabular-nums}small{color:#65746d}aside{position:absolute;left:50%;transform:translateX(-50%);bottom:4%;width:max-content;max-width:94%;padding:6px 14px;border-radius:5px;background:#15191fd9;color:#f8ead9;pointer-events:none}aside:empty{display:none}@media(max-width:780px){header,footer{padding:8px;gap:5px}button,a{font-size:12px;padding:6px}strong{font-size:17px}small{display:none}}
+
+.camera-tools{position:absolute;right:9px;bottom:9px;display:flex;align-items:center;justify-content:flex-end;gap:5px;max-width:calc(100% - 18px);flex-wrap:wrap;z-index:2}
+.camera-tools button{background:#251911dc;color:#fff9ed;border:1px solid #ffffff42;backdrop-filter:blur(8px);padding:5px 9px;min-height:32px;border-radius:7px;font:14px/1.45 system-ui;white-space:nowrap;cursor:pointer}
+.camera-tools button:hover,.camera-tools button:focus-visible{background:#85613f}
+main:has(img:not([hidden])) .camera-tools{display:none}aside{bottom:52px}</style>
+<header><strong>趁月赶路</strong><button data-view="side">侧面</button><button data-view="near">人马近景</button><button id="compare">对照原图</button><a href="./index.html" target="_blank" rel="noopener">全屏 ↗</a></header>
+<main><canvas></canvas><img src="reference.png" hidden alt="用户提供的效果图"><aside>正在载入纸雕景观…</aside><div class="camera-tools" role="group" aria-label="场景视角"><button data-view="front">正视</button><button data-view="top">俯视</button><button data-view="reset">复位</button></div></main>
+<footer><button id="play" disabled>从头播放</button><input type="range" min="0" max="22" step="0.01" value="22" aria-label="动画时间"><output>22.0 / 22 秒</output><button id="caption">字幕</button><button id="empty">空景</button><small>拖动旋转 · 滚轮缩放 · 右键平移</small></footer>
+<script src="player.js"></script></html>

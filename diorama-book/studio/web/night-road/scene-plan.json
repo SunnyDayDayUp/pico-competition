@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "趁月赶路",
+    "text": "驿门还没关上，马灯已经下了坡。",
+    "voice": "旁白｜天还没亮，监察御史袁傪奉命出使岭南，从商於驿动身。\n驿吏｜袁大人，前头山里有虎。等天亮了再走吧。\n袁傪｜趁月亮还在，走吧。",
+    "scene": "靛蓝纸山之间只有一条白色驿道，从远处山口蜿蜒到书页近沿。袁傪骑白马从远处走来，背笔囊的小吏走在马前引路。左页老松，右页高草，右上残月。两人沿路走到近前，停在路中央。",
+    "sound": "先听木门开，再听脚步、马蹄由远而近。驿吏末一句从身后传来。到路弯时虫声先停，留一个蹄声给下一页。",
+    "panorama": "",
+    "note": "",
+    "id": "night-road",
+    "seconds": 22
+  },
+  "version": "独立预览 04",
+  "source": "media/baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb.glb",
+  "hashes": {
+    "../../../stories/sangetsuki-long/book.json": "70a208a0588d357f75cf90fa90321fd0a24608e1b28b830186e50be6c86ff05c",
+    "../../../stories/sangetsuki-long/media/67e112b45677bf21ea046a3ae8581b5bee509dd42036220226fb07006761596f.png": "67e112b45677bf21ea046a3ae8581b5bee509dd42036220226fb07006761596f",
+    "../../../stories/sangetsuki-long/media/baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb.glb": "baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb",
+    "reference.png": "fb2149c7cdd5a1eb240dbe01f840d0b5f2227f2877aed40e447c35678dc32937"
+  },
+  "previous": "?book=sangetsuki-long&scene=night-road",
+  "next": "rustle",
+  "seed": 421,
+  "unit": "reference pixel, Y up, Z toward reader",
+  "camera": [
+    0,
+    0.44,
+    0.898
+  ],
+  "spine": 768,
+  "cast": [
+    "Horse",
+    "Attendant"
+  ],
+  "beats": [
+    [
+      0,
+      "远处"
+    ],
+    [
+      8,
+      "转弯"
+    ],
+    [
+      16,
+      "前景"
+    ],
+    [
+      22,
+      "停步"
+    ]
+  ],
+  "audio": false,
+  "registered": false,
+  "landforms": "landforms.mjs",
+  "cameraViews": [
+    "正视",
+    "俯视",
+    "复位"
+  ],
+  "overhang": "松梢向左伸出书沿，主峰高出书页，根部落在左页",
+  "seedCheckpoints": {
+    "road": 2788888661,
+    "groves": 1500782900,
+    "ground": 91775127,
+    "crags": 2120942061,
+    "right": 2424573005
+  },
+  "terrain": "pass.mjs",
+  "foreground": "foreground.mjs",
+  "elevation": [
+    155,
+    3
+  ],
+  "pace": "默认视角投影弧长匀速，22秒停步"
+}

@@ -1,3 +1,4 @@
+import {viewTools} from '../view-tools.mjs'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {landscapeScene} from './landscape.mjs'
@@ -7,7 +8,7 @@ export function mountWater(el,index,paths,capture=false){
  const $=x=>el.querySelector(x),V=T.Vector3
  let s,mode,sun,water,paused=false,time={value:0},fall,gone=false
  const {min,max}=Math
- el.innerHTML='<div class="mesh-tools"><button class="pause">暂停水流</button><button class="near">水面近景</button><button class="reset">复位</button><span class="spacer"></span><small>拖动环视 · 滚轮缩放</small></div><div class="surface" style="height:clamp(350px,56vh,740px)"><canvas></canvas><span class="mesh-status">载入水景…</span></div>' 
+ el.innerHTML='<div class="mesh-tools"><button class="pause">暂停水流</button><button class="near">水面近景</button><span class="spacer"></span><small>拖动环视 · 滚轮缩放</small></div><div class="surface" style="height:clamp(350px,56vh,740px)"><canvas></canvas>'+viewTools+'<span class="mesh-status">载入水景…</span></div>'
 const r=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,preserveDrawingBuffer:capture})
 r.setPixelRatio(Math.min(1.4,devicePixelRatio));r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05
 r.shadowMap.enabled=true;r.shadowMap.autoUpdate=false;r.shadowMap.type=T.PCFShadowMap
@@ -53,7 +54,16 @@ function choose(i){
  fall=i===1?falling(s,time):null
  r.shadowMap.needsUpdate=true;ctl.maxDistance=[14,16,54][i];reset()
 }
-$('.reset').onclick=()=>reset();$('.near').onclick=()=>reset(1)
+$('[data-op=reset]').onclick=()=>reset()
+for(const button of el.querySelectorAll('[data-view]'))button.onclick=()=>{
+ reset()
+ const top=button.dataset.view==='top'
+ const distance=cam.position.distanceTo(ctl.target)
+ const direction=top?new V(0,1,.002):new V(0,.11,1)
+ cam.position.copy(ctl.target).addScaledVector(direction.normalize(),distance)
+ ctl.update()
+}
+$('.near').onclick=()=>reset(1)
 $('.pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'继续播放':'暂停水流'}
 let last=0,prior=new T.Matrix4(),dirty=true
 function draw(t){

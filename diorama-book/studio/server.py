@@ -370,7 +370,14 @@ class Handler(BaseHTTPRequestHandler):
             if path in web:
                 name, typ = web[path]
                 return self.send((WEB / name).read_bytes(), typ)
-            # Only this read-only player can be embedded by the studio.
+            # Independent read-only players, with explicit asset allowlists.
+            if path.startswith('/night-road/'):
+                name = path[len('/night-road/'):]
+                types = {'index.html':'text/html; charset=utf-8', 'player.js':'text/javascript',
+                         'reference.png':'image/png'}
+                if name not in types:
+                    return self.send({}, code=404)
+                return self.send((WEB / 'night-road' / name).read_bytes(), types[name], embedded=name == 'index.html')
             if path.startswith('/four-scenes/'):
                 name = path[len('/four-scenes/'):]
                 types = {'index.html':'text/html; charset=utf-8', 'player.js':'text/javascript',

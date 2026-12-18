@@ -1,6 +1,6 @@
 import {Box3,Vector3} from 'three';
 
-export const views={default:[0,.49,1],side:[1,.28,0],top:[0,1,.003],oblique:[.71,.42,1],back:[0,.56,-1]};
+export const views={front:[0,.13,1],default:[0,.49,1],side:[1,.28,0],top:[0,1,.003],oblique:[.71,.42,1],back:[0,.56,-1]};
 
 // Fit the actual silhouette between opposing planes of the perspective frustum.
 // Near vertices need more room than far ones at the same projected offset.

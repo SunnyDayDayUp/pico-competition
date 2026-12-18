@@ -1,3 +1,5 @@
+import {viewTools} from './view-tools.mjs';
+import {motionPlayer} from './motion.mjs';
 import {mountWater} from './waters/preview.mjs';
 import {actor} from './bindings.mjs';
 import {paint,portraits} from './looks.mjs';
@@ -22,14 +24,14 @@ function mount(el,opts){
   el.innerHTML=`
     <div class="scene-title between"><h2></h2><span class="tag"></span></div>
     <div class="mesh-tools">
-      <button data-view="default">正面</button><button data-view="oblique">斜侧</button>
-      <button data-view="side">侧面</button><button data-view="top">俯视</button>
-      <button data-view="back">背面</button>${opts.focusRider?'<button data-view="rider">人马近景</button>':''}<button data-op="reset">复位</button>
+      <button data-view="oblique">斜侧</button>
+      <button data-view="side">侧面</button>
+      <button data-view="back">背面</button>${opts.focusRider?'<button data-view="rider">人马近景</button>':''}
       ${opts.farewellMotion?'<button data-view="listeners">人物近景</button>':''}
       <span class="spacer"></span><button data-op="play" hidden>播放动画</button>
       <button data-op="compare">对照定稿</button>
     </div>
-    <div class="duo"><div class="surface"><canvas></canvas><span class="mesh-status">正在载入模型…</span></div>
+    <div class="duo"><div class="surface"><canvas></canvas>${viewTools}<span class="mesh-status">正在载入模型…</span></div>
     <img class="reference" alt="已确认的原画" hidden></div>
     <div class="motion-bar" hidden>
       <button data-op="restart">从头播放</button>
@@ -51,14 +53,14 @@ function mount(el,opts){
     const zoom=document.createElement('span');
     zoom.className='zoom-buttons';
     zoom.innerHTML='<button data-op="out" aria-label="缩小">−</button><button data-op="in" aria-label="放大">＋</button>';
-    view.append(zoom);
+    q('.camera-tools').prepend(zoom);
     q('.usage small').textContent=opts.isolate?'拖动旋转 · 滚轮缩放 · 右键平移':'点击部件局部调整 · 拖动旋转 · 滚轮缩放 · 右键平移';
     q('[data-op=compare]').hidden=!opts.ref;
   }
   if(opts.focusActor||opts.isolate){
     const focus=document.createElement('button');
     focus.textContent=opts.isolate?'面部特写':'人物近景';focus.dataset.view=opts.isolate?'face':'actor';
-    q('[data-op=reset]').before(focus);
+    q('.mesh-tools .spacer').before(focus);
   }
   if(opts.standalone){q('[data-op=compare]').textContent='对照设定';ref.alt='美术设定'}
   const bar=q('.motion-bar'),seek=q('input[type=range]'),clock=q('output'),play=q('[data-op=play]');
@@ -76,7 +78,7 @@ function mount(el,opts){
     if(special){
       const b=document.createElement('button');
       b.textContent=special[0];b.dataset.view='special';
-      q('[data-op=reset]').before(b);
+      q('.mesh-tools .spacer').before(b);
     }
   }
   q('h2').textContent=opts.title;
@@ -126,7 +128,7 @@ function mount(el,opts){
   base.rotation.x=-Math.PI/2;base.receiveShadow=true;scene.add(base);
   const pin=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({color:0xff7842,depthTest:false}));
   pin.visible=false;pin.renderOrder=100;scene.add(pin);
-  let action,duration=0,elapsed=0,raf=0,model,meshes=[],gone=false,currentView="default",center=new T.Vector3(),start,soloed=false,mark=null,mixer,playing=false,last=0;
+  let player,action,duration=0,elapsed=0,raf=0,model,meshes=[],gone=false,currentView="default",center=new T.Vector3(),start,soloed=false,mark=null,mixer,playing=false,last=0;
   const render=()=>{if(!gone){
     if(pin.visible)pin.scale.setScalar(camera.position.distanceTo(pin.position)*.006);
     renderer.render(scene,camera)
@@ -143,6 +145,7 @@ function mount(el,opts){
   function preset(which){
     if(!model)return;
     currentView=which;
+    if(player?.view(which))return;
     if(special&&which==='special'){
       camera.position.fromArray(special[1]);controls.target.fromArray(special[2]);
       controls.update();render();return;
@@ -363,14 +366,15 @@ function mount(el,opts){
     camera.near=span*.001;camera.far=span*24;camera.updateProjectionMatrix();
     q('.stats').textContent=meshes.length+' 个部件 · '+Math.round(count).toLocaleString()+' 个三角面';
     status.hidden=true;updateSelection();preset('default');
+    if(opts.isolate)player=motionPlayer({el,opts,scene,model,meshes,camera,controls,render,base,key,restore:()=>preset('default')});
     if(mixer&&opts.startAt!=null){pause();showTime(opts.startAt)}
     else if(mixer&&(opts.cues||opts.reunionMotion||opts.farewellMotion)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)begin(false);
   }
   opts.onPaint?.(settings=>{
-    opts.settings=settings;
+    opts.settings=settings;player?.paint(settings);
     meshes.forEach(o=>paint(o,opts.context,settings));render();
   });
   load().catch(e=>{failed('模型载入失败 · '+e.message);console.error(e)});
-  return ()=>{gone=true;pause();mixer?.stopAllAction();obs.disconnect();controls.dispose();release(scene);key.shadow.dispose();renderer.dispose()};
+  return ()=>{gone=true;player?.dispose();pause();mixer?.stopAllAction();obs.disconnect();controls.dispose();release(scene);key.shadow.dispose();renderer.dispose()};
 }
 window.Rujuan3D={mountWater,mount,portraits:(cards,settings)=>portraits(cards,settings,GLTFLoader,release)};

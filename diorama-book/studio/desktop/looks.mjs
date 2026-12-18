@@ -1,3 +1,4 @@
+import {wifePortrait} from './motion.mjs';
 import * as T from 'three';
 import {binding,actor} from './bindings.mjs';
 
@@ -54,6 +55,16 @@ export function portraits(cards,settings,Loader,release){
               if(o.visible){paint(o,c,settings);bounds.expandByObject(o)}
             });
             if(bounds.isEmpty())continue;
+            if(c.id==='wife'&&c.piece==='family'){
+              const parts=[];model.traverse(o=>{if(o.isMesh&&o.visible)parts.push(o)});
+              const dressed=await wifePortrait(parts,settings);
+              model.visible=false;scene.add(dressed);
+              camera.position.set(.87,1.31,4.18);camera.lookAt(0,.99,0);renderer.render(scene,camera);
+              c.img.src=renderer.domElement.toDataURL();
+              scene.remove(dressed);model.visible=true;
+              dressed.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}});
+              continue;
+            }
             const center=bounds.getCenter(new T.Vector3()),radius=bounds.getSize(new T.Vector3()).length()*.5;
             camera.position.set(Math.sin(c.angle||0),.24,Math.cos(c.angle||0)).normalize().multiplyScalar(radius*3.85).add(center);
             camera.lookAt(center);renderer.render(scene,camera);

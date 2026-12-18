@@ -385,8 +385,8 @@ nav#steps{gap:clamp(5px,1vw,19px);white-space:nowrap}
 #linked-preview.can-pick .parts small{display:none}
 #linked-preview.can-pick select{max-width:55%}
 .part-hint{padding:10px 12px;margin-top:12px;background:#eaf1ec;color:var(--pine);border-radius:7px;overflow-wrap:anywhere}
-.zoom-buttons{position:absolute;right:12px;bottom:12px;display:flex;gap:4px}
-.zoom-buttons button{font-size:17px;min-width:32px;min-height:32px;padding:4px 8px;background:#fffefaf2}
+.zoom-buttons{display:flex;gap:4px}
+.zoom-buttons button{font-size:17px;min-width:32px;min-height:32px;padding:4px 8px}
 #linked-preview.expanded{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;overflow:auto}
 #linked-preview.expanded .duo{flex:1;min-height:260px}
 #linked-preview.expanded .surface{height:100%}
@@ -410,3 +410,17 @@ body:has(#linked-preview.expanded){overflow:hidden}
 .scene-switch button[aria-pressed=true]{background:#1b554d;color:white}
 .scene-switch small{margin-left:auto}
 .four-scenes{display:block;width:100%;height:clamp(540px,calc(100dvh - 166px),1050px);border:1px solid var(--border);border-radius:12px;background:#fffdf6}
+.cast-motion{margin:0 0 12px;padding:12px 14px;border:1px solid #d9dfd6;border-radius:10px;background:#f7f8f3}
+.cast-buttons,.cast-clock:not([hidden]){display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cast-buttons strong{font-size:14px;margin-right:8px;color:var(--pine)}
+.cast-motion button{font-size:14px;padding:6px 11px;border-radius:7px;min-height:32px}
+.cast-motion button[aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+.cast-motion .cast-clock{margin-top:10px}
+.cast-motion input[type=range]{min-width:80px;width:auto;flex:1;padding:0;accent-color:var(--pine)}
+.cast-clock output{color:var(--pine);font-variant-numeric:tabular-nums;font-size:13px}
+.cast-motion small:not(:empty){display:block;margin-top:8px;color:#64766f}
+
+.camera-tools{position:absolute;right:9px;bottom:9px;display:flex;align-items:center;justify-content:flex-end;gap:5px;max-width:calc(100% - 18px);flex-wrap:wrap;z-index:2}
+.camera-tools button{background:#251911dc;color:#fff9ed;border:1px solid #ffffff42;backdrop-filter:blur(8px);padding:5px 9px;min-height:32px;border-radius:7px;font:14px/1.45 system-ui;white-space:nowrap;cursor:pointer}
+.camera-tools button:hover,.camera-tools button:focus-visible{background:#85613f}
+.mesh .surface:has(canvas[hidden]) .camera-tools{display:none}
