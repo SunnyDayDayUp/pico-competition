@@ -4,7 +4,9 @@ PICO Spatial SDK（Kotlin）应用。产品设想、玩法决定和小狗模型�
 
 ## 现在做到哪了
 
-脚手架阶段：应用启动后进入 Full Space（`DefaultStage`，混合现实），把黑柴模型（黑柴E2-claude）放在用户前方 2 m 的地板上，面朝用户，原地循环播放走路动画。还没有寻路、行为、交互、公园场景和操作面板。
+当前主线是 PICO 真实房间版「小柴到家」，通过 `./gradlew -ProomMR=true :app:assembleDebug` 构建。`-PparkSim=true` 单独构建 PICO 虚拟公园。默认构建保留早期原地走路演示，下文的 `HomeStage`、模型和安装示例仅对应早期演示。接手迁移先读 [README](README.md)、[房间版说明](docs/room/README.md) 与 [动作清单](docs/park/daily-behavior-checklist.md)。
+
+房间版与公园版通过 `Main.kt` 分别进入 `RoomStage.kt`、`ParkStage.kt`，共享 `park/` 中的寻路、自主行为和骨骼控制，使用 `app/src/park/assets/park/shiba.glb`。`room/` 处理空间扫描、可行走地面和拍地检测。保持原始高模不变。最新手势版尚未在真机复测。
 
 ## 为什么是这个结构
 
@@ -74,7 +76,7 @@ pico-cli emulator stop --avd Pico_Emulator_6_3         # 用完关掉，模拟�
 
 首次运行的截图在 `docs/evidence/`。
 
-## 接下来最自然的几步
+## 早期里程碑（已实现，保留作历史记录）
 
 1. 让小狗真的走起来：按走路速度移动根节点，切换 Walk 和 Idle。
 2. 搭 `项目构想.md` 第 10 节的小公园场景和环境接口（可行走区域、碰撞体、语义表面）。

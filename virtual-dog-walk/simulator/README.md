@@ -73,7 +73,7 @@
 - 场地 20 × 10 米。原点是中心，X 向东、Y 向上、Z 向南。主人从南门进入，初始位置为 (−6.25, 3.54)。入口步道沿南侧延展，中央留出跑动空间。
 - [场景生成器](../tools/park/park_scene.py) 同时生成公园 GLB 和 [设施数据](../app/src/main/java/com/example/virtualdogwalk/p4e7a91c2/park/PocketPark.kt)。木台 2.30 × 1.60 米、高 0.45 米，南侧是起跳点。另有长椅、开放桌底的野餐桌、圆花坛、狗屋、食盆、路灯、木栅栏和绿植。围栏外的树和山只作远景。
 - [寻路与环境](../app/src/main/java/com/example/virtualdogwalk/p4e7a91c2/park/Navigation.kt) 将地面、障碍、跳台抽象为 WalkSpace。先检查能否直达，否则在 80 × 40 个栅格上用 A*，平滑后逐段检查与扩张过的障碍物是否相交。不可走点会尝试最近可走格。黑柴能从野餐桌下走过，主人和投球避开桌面。
-- [行为模拟](../app/src/main/java/com/example/virtualdogwalk/p4e7a91c2/park/DogSimulation.kt) 每秒固定推进 90 步，使用连续的步态和重心控制。跳跃按重力加速度和落点高差求抛物线。小球按指定目标抛出，限制在 8 米内，前方受阻时缩短距离，落地弹跳一次。拾取和放下使用实时口部锚点。球只处理预定的抛掷、弹跳、咬合与短程滚动，尚无通用刚体碰撞。
+- [行为模拟](../app/src/main/java/com/example/virtualdogwalk/p4e7a91c2/park/DogSimulation.kt) 每秒固定推进 90 步，使用连续的步态和重心控制。[上下台轨迹](../docs/park/jump-and-pat.md)分别计算前后肢支撑、胸髋俯仰和高度变化。小球按指定目标抛出，限制在 8 米内，前方受阻时缩短距离，落地弹跳一次。拾取和放下使用实时口部锚点。球只处理预定的抛掷、弹跳、咬合与短程滚动，尚无通用刚体碰撞。
 - [PICO 接入](../app/src/main/java/com/example/virtualdogwalk/p4e7a91c2/ParkStage.kt) 使用 Full Space、SpatialView、头显位姿、场景更新事件和空间点击。模拟器自动演示，也可看向木台或球再点按。黑柴和狗屋分别绑定摇尾、召回。眼手模式下小目标重叠会误命中，点按前请将目标移到视野中心。没有接入真实手部投掷、扫描网格、现实遮挡或动态避人。
 - 迁移到真实房间时，应先把扫描面转为带边界和净空的地面、障碍、可跳表面，再实现 WalkSpace。空间更新时需要重建 Navigator 或替换模拟实例并重新规划。当前 SurfaceMap 使用水平地面、轴对齐矩形、圆形与一块固定朝向的木台。房间适配器还需校验进出方向、上方净空和真实尺度。硬编码的观光路线仅用于公园，不应原样带入真实房间。
 
