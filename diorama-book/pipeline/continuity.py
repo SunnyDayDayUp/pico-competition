@@ -1,0 +1,12 @@
+"""Shared blocking for the long edition (Blender centimetres, +Y upstage)."""
+VALLEY=(1,2,3,9,10,11,12)
+RED_EYES=(2,8,11)
+HORSE=(-15.75,-4.52)
+YUAN=(-7.85,-6.75)
+ATTENDANT=(-12.72,-7.11)
+DESK=(-12.05,-9.77)
+HORSE_SIZE=.93
+ATTENDANT_SIZE=.86
+SEATED_SIZE=.93
+COPYIST_SIZE=.934
+DURATIONS=(22,16,32,44,34,32,25,43,55,75,56,32)

@@ -1,0 +1,55 @@
+{
+  "id": "reunion-mini",
+  "revision": "0.2",
+  "seed": 1942,
+  "sizeCm": [
+    50,
+    32
+  ],
+  "palette": [
+    "273957",
+    "485d7d",
+    "8294aa",
+    "c5cfda",
+    "f7e4c5"
+  ],
+  "routes": {
+    "miniature": "procedural",
+    "panorama": "realistic-reference"
+  },
+  "reservedCm": {
+    "horseAndRider": [
+      -12,
+      -7,
+      3.3
+    ],
+    "lantern": [
+      -10,
+      -7,
+      6.4
+    ]
+  },
+  "views": {
+    "front": [
+      0,
+      -91,
+      51
+    ],
+    "side": [
+      59,
+      -74,
+      37
+    ],
+    "overhead": [
+      0,
+      -38,
+      108
+    ],
+    "detail": [
+      -9,
+      -28,
+      12.8
+    ]
+  },
+  "figureScale": 0.91
+}

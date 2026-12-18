@@ -1,0 +1,803 @@
+{
+  "yuan": {
+    "title": "袁傪 · 松下",
+    "category": "人物",
+    "detail": "平眉方颌、短髭与颏须。黑幞头双带沿肩背垂落。",
+    "model": "media/7604a08854b513f1d1c4c0bf963eca87c304adcb84eda13beae48158193be6d8.glb",
+    "preview": "media/299d61b40e623325dce9984e3e0723a732a3eb2bce2b511bd9aeeecaf555ec84.png",
+    "triangles": 3152,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "old-friend",
+    "uses": {
+      "old-friend": 11,
+      "dictation": 54,
+      "pearl": 6,
+      "farewell": 18
+    },
+    "origins": {
+      "old-friend": "media/4b37e0d0d500be42cda644f955724b461d0366b74622bb9755da332c7cf6e113.glb",
+      "dictation": "media/d73face4f760b8e4d091268911c91f47a4ab3bd47c4a86e2c788851c1bc350b7.glb",
+      "pearl": "media/0ae3bc5f82552a2c2e6f6cbfe7be32b2004a02e05892a13f45778903ee141b98.glb",
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb"
+    }
+  },
+  "yuan-riding": {
+    "title": "袁傪 · 赶路",
+    "category": "人物",
+    "detail": "靛色披风与双带随步态摆动。连同白马和提灯检查持缰姿势。",
+    "model": "media/01334782c9000d6fc9a74eb63297beae6ac95ba2eed392d1a27c45d3eae89c5b.glb",
+    "preview": "media/34b2d5e4b5f6588095752d34ffef6ce3eae5a89457a62f9a2e9c08033062a5c5.png",
+    "triangles": 10358,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "rustle",
+    "uses": {
+      "night-road": 17,
+      "rustle": 1.08,
+      "farewell": 46
+    },
+    "origins": {
+      "night-road": "media/baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb.glb",
+      "rustle": "media/5a79de62856d438f56b9f7605366e3742d2e90f7e7a30c5968dee2e892e9c489.glb",
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb"
+    }
+  },
+  "yuan-bow": {
+    "title": "袁傪 · 长揖",
+    "category": "人物",
+    "detail": "从原座起身，拢袖向草间行礼。",
+    "model": "media/93192438f725b827913d429d8a4ee37bc3355c9d764ee0bf961b33593dafc213.glb",
+    "preview": "media/a2a602cfa563b4d07d5a5e7b5c795a2589e1402c67366234312597224f3954ca.png",
+    "triangles": 2566,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "farewell",
+    "uses": {
+      "farewell": 39.7
+    },
+    "origins": {
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb"
+    }
+  },
+  "yuan-youth": {
+    "title": "袁傪 · 同榜",
+    "category": "人物",
+    "detail": "蓝衣，尚未蓄须。留意同一张脸上的眉形与下颌。",
+    "model": "media/29d2230b2f4ffd700f68b2262919876f3598714da24a69cb01b67d1aeb966e60.glb",
+    "preview": "media/e23b2cdd8b8cf49c41ae2be53219b691b5022c77787c933ee9bc1ff0a4a083df.png",
+    "triangles": 2012,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "golden-years",
+    "uses": {
+      "golden-years": 14.9
+    },
+    "origins": {
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb"
+    }
+  },
+  "li-young": {
+    "title": "李徵 · 青年",
+    "category": "人物",
+    "detail": "青绿衫、深青襟与赭色发带。离家时提旧书箱。",
+    "model": "media/dc3205cbf32f85992bff84336eebaea3ea7dc74e64a000d90fd8881eb0034516.glb",
+    "preview": "media/0359709ccd7da88ffe3c7eb6c2bcaeb6c0780088f7ae37bbe428a3f68fe1a835.png",
+    "triangles": 2772,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "golden-years",
+    "uses": {
+      "golden-years": 3
+    },
+    "origins": {
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb"
+    }
+  },
+  "li-poet": {
+    "title": "李徵 · 诗人",
+    "category": "人物",
+    "detail": "灰蓝衣，窄脸挑眉，唇上添薄须。",
+    "model": "media/4f12a22e14324ce7bb44737e00ec4159bcc6e9ea3002ae38a7321c7141c7b331.glb",
+    "preview": "media/4e53efebbc01d91f4d832d9fa8ef0c83bb71de181c42e379175a0786c3ab619f.png",
+    "triangles": 2176,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "unsent",
+    "uses": {
+      "unsent": 5
+    },
+    "origins": {
+      "unsent": "media/cf7506aacb706f4853fb81502fa87efb78676f5012f88ee259830d13dfc66f80.glb"
+    }
+  },
+  "li-kneel": {
+    "title": "李徵 · 领命",
+    "category": "人物",
+    "detail": "褪色袍袖和抬起的双手呼应孩子接帽的姿势。",
+    "model": "media/cdd4919f3faf72e42b6da360276ddb81e9e6238767ff5f0529032764d6891549.glb",
+    "preview": "media/c3c5e3d2dfb90d5a3b71e9a14f652cf50052f81e550208af3dfd5bf7ad582a87.png",
+    "triangles": 2176,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "eastbound",
+    "uses": {
+      "eastbound": 29
+    },
+    "origins": {
+      "eastbound": "media/e35f2420e015d012fb10ee2236f8b91c87f1c7b62566212142a310cec096a803.glb"
+    }
+  },
+  "li-river": {
+    "title": "李徵 · 夜奔",
+    "category": "人物",
+    "detail": "松发、赤足、浅色寝衣。两次跃溪再伏地，全程同一比例。",
+    "model": "media/9bbf2e7c4bebc04a06dc6bfc701c44b95fd3341d3a846029dabcfc6e3b93263b.glb",
+    "preview": "media/ec7040a2304040561dc6de1c848f966e19457f33057e548f62817a65e57d7d92.png",
+    "triangles": 4148,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "riverside",
+    "uses": {
+      "riverside": 12.125
+    },
+    "origins": {
+      "riverside": "media/83b1cb3b12f3e4d29ea5beacf4f6a350aee68b5b057448c72030d7fe045eb498.glb"
+    }
+  },
+  "attendant": {
+    "title": "小吏 · 引路",
+    "category": "人物",
+    "detail": "圆脸小髻、窄袖和斜挎笔囊。",
+    "model": "media/8ce4ab219c1f285dad2d4bd3557a25b452e95635e216f91e8fc891dfb5bf73ee.glb",
+    "preview": "media/4c3fe948dd99529252c2a5aacf4bc176873c69e6b244b2ab016181199f81da50.png",
+    "triangles": 2424,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "old-friend",
+    "uses": {
+      "night-road": 17,
+      "rustle": 1.26,
+      "old-friend": 11,
+      "dictation": 10,
+      "farewell": 47
+    },
+    "origins": {
+      "night-road": "media/baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb.glb",
+      "rustle": "media/5a79de62856d438f56b9f7605366e3742d2e90f7e7a30c5968dee2e892e9c489.glb",
+      "old-friend": "media/4b37e0d0d500be42cda644f955724b461d0366b74622bb9755da332c7cf6e113.glb",
+      "dictation": "media/d73face4f760b8e4d091268911c91f47a4ab3bd47c4a86e2c788851c1bc350b7.glb",
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb"
+    }
+  },
+  "copyist": {
+    "title": "小吏 · 录诗",
+    "category": "人物",
+    "detail": "伏案执笔与搁笔共用同一纸人。",
+    "model": "media/55c405c3335b398dba183698a9918042c2a9b45ddd1cc2d47e71a5dec95b18a9.glb",
+    "preview": "media/55606397b7ceafa661c2141ce440210ca8ec38a8fe578ce1a5a97c9e0d6484dd.png",
+    "triangles": 2494,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "dictation",
+    "uses": {
+      "dictation": 52,
+      "pearl": 1,
+      "farewell": 15
+    },
+    "origins": {
+      "dictation": "media/d73face4f760b8e4d091268911c91f47a4ab3bd47c4a86e2c788851c1bc350b7.glb",
+      "pearl": "media/0ae3bc5f82552a2c2e6f6cbfe7be32b2004a02e05892a13f45778903ee141b98.glb",
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb"
+    }
+  },
+  "family": {
+    "title": "妻儿 · 接帽",
+    "category": "人物",
+    "detail": "门前暖灯下的母亲与孩子。",
+    "model": "media/e766f769afe511445db6527fc7ea5fc75efc797d79fee2e35dc59785be30125e.glb",
+    "preview": "media/805efbfb6708a83b582dc42b0c2fd1fdfad0c220f65c50d7855c233cec5b0f0f.png",
+    "triangles": 4060,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "golden-years",
+    "uses": {
+      "golden-years": 41.4
+    },
+    "origins": {
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb"
+    }
+  },
+  "officer": {
+    "title": "旧日同年",
+    "category": "人物",
+    "detail": "朱袍官员持卷下阶。",
+    "model": "media/cc8086e9362de7de301ec5bebd5f521b58c1b6edeae3684db62a904ae3a993b2.glb",
+    "preview": "media/c94e134c2d3d57d12d12ec0a4bfffe8369fce71f0667c9171660172abaeaea98.png",
+    "triangles": 2676,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "eastbound",
+    "uses": {
+      "eastbound": 21
+    },
+    "origins": {
+      "eastbound": "media/e35f2420e015d012fb10ee2236f8b91c87f1c7b62566212142a310cec096a803.glb"
+    }
+  },
+  "horse": {
+    "title": "白马 · 鞍辔",
+    "category": "动物",
+    "detail": "鬃毛和尾束分层折出，鞍毯、缰绳及马镫保留实物比例。",
+    "model": "media/716304f9a41ec6548fef9ffc570896149bea87d4b4af9f11fb2c78e0ef6880c5.glb",
+    "preview": "media/40294322154bc8203abf5b2fd4f77a1db4f9e5b1004048c2af3adb9009e35b4e.png",
+    "triangles": 4642,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "old-friend",
+    "uses": {
+      "night-road": 17,
+      "rustle": 1.26,
+      "old-friend": 11,
+      "dictation": 54,
+      "pearl": 6,
+      "farewell": 18
+    },
+    "origins": {
+      "night-road": "media/baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb.glb",
+      "rustle": "media/5a79de62856d438f56b9f7605366e3742d2e90f7e7a30c5968dee2e892e9c489.glb",
+      "old-friend": "media/4b37e0d0d500be42cda644f955724b461d0366b74622bb9755da332c7cf6e113.glb",
+      "dictation": "media/d73face4f760b8e4d091268911c91f47a4ab3bd47c4a86e2c788851c1bc350b7.glb",
+      "pearl": "media/0ae3bc5f82552a2c2e6f6cbfe7be32b2004a02e05892a13f45778903ee141b98.glb",
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb"
+    }
+  },
+  "lamp": {
+    "title": "马灯",
+    "category": "道具",
+    "detail": "提梁和灯笼纸分层，出场时暖灯随马背摇晃。",
+    "model": "media/6138945bcc56a1ecc702e6c3bab12c4091b5e6eecc605eb4f40a8575e364ff25.glb",
+    "preview": "media/a19abf219b345c7e1040c23600476799f70da2a3e4f6d527d0129c0ff4d5ab84.png",
+    "triangles": 444,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "rustle",
+    "uses": {
+      "night-road": 17,
+      "rustle": 1.26,
+      "old-friend": 11,
+      "dictation": 54,
+      "pearl": 6,
+      "farewell": 18
+    },
+    "origins": {
+      "night-road": "media/baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb.glb",
+      "rustle": "media/5a79de62856d438f56b9f7605366e3742d2e90f7e7a30c5968dee2e892e9c489.glb",
+      "old-friend": "media/4b37e0d0d500be42cda644f955724b461d0366b74622bb9755da332c7cf6e113.glb",
+      "dictation": "media/d73face4f760b8e4d091268911c91f47a4ab3bd47c4a86e2c788851c1bc350b7.glb",
+      "pearl": "media/0ae3bc5f82552a2c2e6f6cbfe7be32b2004a02e05892a13f45778903ee141b98.glb",
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb"
+    }
+  },
+  "desk": {
+    "title": "矮案与尾联",
+    "category": "道具",
+    "detail": "字头朝远侧，前后页保持落笔方向和字距。",
+    "model": "media/ec04e6211066b7ce5d1b2a2a6b6e958cfa3002dc7ddc83c7ac5fdaf1e13bbe85.glb",
+    "preview": "media/d567c0acc57e356dc7784b2263727eb929e4bac4e8723c3eaa8512e92be420f2.png",
+    "triangles": 4010,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "pearl",
+    "uses": {
+      "dictation": 54,
+      "pearl": 6,
+      "farewell": 21
+    },
+    "origins": {
+      "dictation": "media/d73face4f760b8e4d091268911c91f47a4ab3bd47c4a86e2c788851c1bc350b7.glb",
+      "pearl": "media/0ae3bc5f82552a2c2e6f6cbfe7be32b2004a02e05892a13f45778903ee141b98.glb",
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb"
+    }
+  },
+  "case": {
+    "title": "旧书箱",
+    "category": "道具",
+    "detail": "青年提在手中，领命时搁在身侧。",
+    "model": "media/1a93dc7886e2de7834b5beb19626703045d7452cb9242baf1d698e93c4d9eeb0.glb",
+    "preview": "media/b353613af26982676fdfdf13bec0f73ac90be868c685b673117b759bc50b8b51.png",
+    "triangles": 116,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "eastbound",
+    "uses": {
+      "golden-years": 3,
+      "eastbound": 29
+    },
+    "origins": {
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb",
+      "eastbound": "media/e35f2420e015d012fb10ee2236f8b91c87f1c7b62566212142a310cec096a803.glb"
+    }
+  },
+  "scroll": {
+    "title": "委任状",
+    "category": "道具",
+    "detail": "两根卷轴、纸面墨线与印记。",
+    "model": "media/5b3083045fe93e6ac9bcc48e0ac85935c765b0340b2ebbf004229d69d06f20ac.glb",
+    "preview": "media/ffa52978d13f5ed18b496fc0aa5ddbb8edc68ba392a83b0d823864a9697bc454.png",
+    "triangles": 352,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "eastbound",
+    "uses": {
+      "eastbound": 26.5
+    },
+    "origins": {
+      "eastbound": "media/e35f2420e015d012fb10ee2236f8b91c87f1c7b62566212142a310cec096a803.glb"
+    }
+  },
+  "hat": {
+    "title": "官帽",
+    "category": "道具",
+    "detail": "初任时戴上，回家时递给孩子。",
+    "model": "media/1c3af7d7dff7fbd46ec1332bea62ee089317896fe7170c16af141e19da4abde0.glb",
+    "preview": "media/32fda6833eb2c47018817d15ede7a43467d5e5de6f90268f27b0d3eee37344d2.png",
+    "triangles": 172,
+    "reference": "ref-cast01",
+    "version": "0.8",
+    "source": "golden-years",
+    "uses": {
+      "golden-years": 25
+    },
+    "origins": {
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb"
+    }
+  },
+  "letter": {
+    "title": "书外诗稿",
+    "category": "道具",
+    "detail": "从书房伸到书页边缘，末端垂向桌面。",
+    "model": "media/880a181fddece3c13482729d24cf4453eced30f8e7b5ea5f611aafba0a60b025.glb",
+    "preview": "media/7e85373ce623a8e5808a664839816fa032e4e5eed4c13138147963a3a4ddafe0.png",
+    "triangles": 2420,
+    "reference": "ref-placestudy",
+    "version": "0.8",
+    "source": "unsent",
+    "uses": {
+      "unsent": 21
+    },
+    "origins": {
+      "unsent": "media/cf7506aacb706f4853fb81502fa87efb78676f5012f88ee259830d13dfc66f80.glb"
+    }
+  },
+  "court-0": {
+    "title": "离家 · 纸楼",
+    "category": "建筑",
+    "detail": "旧书和书架。四景沿同一条纸路展开。",
+    "model": "media/b139c48ff9627608f223ee669dadcad8adedffcdb4240c157e9044d4c7ea8eed.glb",
+    "preview": "media/5de059213485da20dbc4b297cdd54aa4c24a15980fda1274dce275335f08908c.png",
+    "triangles": 5464,
+    "reference": "ref-placecourt",
+    "version": "0.8",
+    "source": "golden-years",
+    "uses": {
+      "golden-years": 3
+    },
+    "origins": {
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb"
+    }
+  },
+  "court-1": {
+    "title": "放榜 · 纸楼",
+    "category": "建筑",
+    "detail": "榜单和朱绶。四景沿同一条纸路展开。",
+    "model": "media/d13f38b06ff2510452437891ed9e688438af274689df15249b30b4ea70dd9043.glb",
+    "preview": "media/db19c476efacc623ee4fadfda0bd5f7b3d41827206adcddc756ea23825ce7cbc.png",
+    "triangles": 6616,
+    "reference": "ref-placecourt",
+    "version": "0.8",
+    "source": "golden-years",
+    "uses": {
+      "golden-years": 15
+    },
+    "origins": {
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb"
+    }
+  },
+  "court-2": {
+    "title": "初任 · 纸楼",
+    "category": "建筑",
+    "detail": "官案和斗拱。四景沿同一条纸路展开。",
+    "model": "media/c2e4b8a7fca806e842f0f5446e3cb1236974561f470029026f7e7b38a431a0b3.glb",
+    "preview": "media/e190a613c634905e11f3e699c6a25e75fe8e551e625b5939ca545a8c033fc2e1.png",
+    "triangles": 4736,
+    "reference": "ref-placecourt",
+    "version": "0.8",
+    "source": "golden-years",
+    "uses": {
+      "golden-years": 25
+    },
+    "origins": {
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb"
+    }
+  },
+  "court-3": {
+    "title": "归家 · 纸楼",
+    "category": "建筑",
+    "detail": "家门和暖灯。四景沿同一条纸路展开。",
+    "model": "media/576aa6ed25aee2e09efb8ef2d7eebcb4eb8effad33f6268cda87214bd72d7560.glb",
+    "preview": "media/4f5ea640426c20f5bea221e0f44c3a961cd620b9b39f9807cc65aea63898c2dd.png",
+    "triangles": 6676,
+    "reference": "ref-placecourt",
+    "version": "0.8",
+    "source": "golden-years",
+    "uses": {
+      "golden-years": 41
+    },
+    "origins": {
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb"
+    }
+  },
+  "hall": {
+    "title": "高堂石阶",
+    "category": "建筑",
+    "detail": "屏风、门廊与八级台阶。",
+    "model": "media/be32b67cfed3c660f206954751fabebdc54597134f3f6c37298e51f1ff191b7a.glb",
+    "preview": "media/ebec05b979f21e36744cfc89e9770281bb40145e57e26b635ec7250764ffd0a9.png",
+    "triangles": 10895,
+    "reference": "ref-placehall",
+    "version": "0.8",
+    "source": "eastbound",
+    "uses": {
+      "eastbound": 21
+    },
+    "origins": {
+      "eastbound": "media/e35f2420e015d012fb10ee2236f8b91c87f1c7b62566212142a310cec096a803.glb"
+    }
+  },
+  "study": {
+    "title": "书斋与文房",
+    "category": "建筑",
+    "detail": "桌案、纸笔、书架和旧卷。",
+    "model": "media/4693b780da76bbaf215185400b5b617cf36e600b2cc0f27e33146fd2e183b1ab.glb",
+    "preview": "media/5111d62dd547845af82d9de3632714df0fbcb96259437ef5fedd297329ae6430.png",
+    "triangles": 4652,
+    "reference": "ref-placestudy",
+    "version": "0.8",
+    "source": "unsent",
+    "uses": {
+      "unsent": 24
+    },
+    "origins": {
+      "unsent": "media/cf7506aacb706f4853fb81502fa87efb78676f5012f88ee259830d13dfc66f80.glb"
+    }
+  },
+  "inn": {
+    "title": "汝水客舍",
+    "category": "建筑",
+    "detail": "床榻和月窗，鞋留在床前。",
+    "model": "media/501dcba5a0b0480edb66c95ebff655f1c175029168e66e0ca5da2383763c0aa4.glb",
+    "preview": "media/14b08b51fa4ad9bc4d4b224715a0670ac59758ff17212115ab2b8361fca8744a.png",
+    "triangles": 7796,
+    "reference": "ref-placeriver",
+    "version": "0.8",
+    "source": "riverside",
+    "uses": {
+      "riverside": 3
+    },
+    "origins": {
+      "riverside": "media/83b1cb3b12f3e4d29ea5beacf4f6a350aee68b5b057448c72030d7fe045eb498.glb"
+    }
+  },
+  "pine": {
+    "title": "老松",
+    "category": "植被",
+    "detail": "枝干和针簇共用同一方向的风。",
+    "model": "media/449780e7a4ffbeffd2678026e3958aeb7c50a0a0e3f112bbe28d4594fea8ef5d.glb",
+    "preview": "media/9abf9d8a365beab8f8a666486765c4f299a601fae0a5b41a1bf01eec640700c4.png",
+    "triangles": 11588,
+    "reference": "ref-placeroad",
+    "version": "0.8",
+    "source": "old-friend",
+    "uses": {
+      "night-road": 17,
+      "old-friend": 11,
+      "dictation": 52,
+      "pearl": 6,
+      "farewell": 39,
+      "look-back": 1
+    },
+    "origins": {
+      "night-road": "media/baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb.glb",
+      "old-friend": "media/4b37e0d0d500be42cda644f955724b461d0366b74622bb9755da332c7cf6e113.glb",
+      "dictation": "media/d73face4f760b8e4d091268911c91f47a4ab3bd47c4a86e2c788851c1bc350b7.glb",
+      "pearl": "media/0ae3bc5f82552a2c2e6f6cbfe7be32b2004a02e05892a13f45778903ee141b98.glb",
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb",
+      "look-back": "media/76dafea206eb13edcc5a4afecab08133848f53052fcd57b67ebdabfa1644697d.glb"
+    }
+  },
+  "reeds": {
+    "title": "芒草",
+    "category": "植被",
+    "detail": "银色花穗与靛蓝折叶，草隙为红眼留出遮挡。",
+    "model": "media/770fc870e7c7dc4b067445a7aba31a331caab5c291de01e90cf8c23837857b65.glb",
+    "preview": "media/5a8b2d6b5183688b5db123a95535dcdbf3dc8efcdcc161b4c971b3eb7c2524fa.png",
+    "triangles": 27440,
+    "reference": "ref-placeroad",
+    "version": "0.8",
+    "source": "old-friend",
+    "uses": {
+      "night-road": 17,
+      "old-friend": 11,
+      "dictation": 52,
+      "pearl": 6,
+      "farewell": 39,
+      "look-back": 1
+    },
+    "origins": {
+      "night-road": "media/baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb.glb",
+      "old-friend": "media/4b37e0d0d500be42cda644f955724b461d0366b74622bb9755da332c7cf6e113.glb",
+      "dictation": "media/d73face4f760b8e4d091268911c91f47a4ab3bd47c4a86e2c788851c1bc350b7.glb",
+      "pearl": "media/0ae3bc5f82552a2c2e6f6cbfe7be32b2004a02e05892a13f45778903ee141b98.glb",
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb",
+      "look-back": "media/76dafea206eb13edcc5a4afecab08133848f53052fcd57b67ebdabfa1644697d.glb"
+    }
+  },
+  "reed": {
+    "title": "书外芦苇",
+    "category": "植被",
+    "detail": "前页垂到书沿，末页落到桌面。",
+    "model": "media/7fc82b890a74c7fc1e25879dd57797699817cb539cfd1799b01a706f94a85be1.glb",
+    "preview": "media/72a33b788115ebbdb8ea6322f63456846eb8fc682480ac963e3cf624b7670662.png",
+    "triangles": 2096,
+    "reference": "ref-placeroad",
+    "version": "0.8",
+    "source": "look-back",
+    "uses": {
+      "farewell": 55,
+      "look-back": 2
+    },
+    "origins": {
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb",
+      "look-back": "media/76dafea206eb13edcc5a4afecab08133848f53052fcd57b67ebdabfa1644697d.glb"
+    }
+  },
+  "leaf": {
+    "title": "落叶",
+    "category": "植被",
+    "detail": "沿左侧书沿飘出，跨页继续落定。",
+    "model": "media/3285731d03cc49ee04a16bd629f613bea2865c838e36883b12c5f2a8ca4ecc63.glb",
+    "preview": "media/6ed5b51e1e8473af6aeda21db93bff3203835b67bf623e5ccd996c18b459f1eb.png",
+    "triangles": 252,
+    "reference": "ref-placeroad",
+    "version": "0.8",
+    "source": "rustle",
+    "uses": {
+      "night-road": 20,
+      "rustle": 1
+    },
+    "origins": {
+      "night-road": "media/baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb.glb",
+      "rustle": "media/5a79de62856d438f56b9f7605366e3742d2e90f7e7a30c5968dee2e892e9c489.glb"
+    }
+  },
+  "valley": {
+    "title": "商於山路",
+    "category": "山水与装帧",
+    "detail": "单一山路，远山与近景保持相同轮廓。",
+    "model": "media/195d3f80796189affd1852c78b45bb01fc6281d674051fc18876b10df9f73839.glb",
+    "preview": "media/fb85bcd07d34fb4d3993a49cebb19752c5f0ca8b3c732f0940f76e1d5a95f0ce.png",
+    "triangles": 48230,
+    "reference": "ref-placeroad",
+    "version": "0.8",
+    "source": "old-friend",
+    "uses": {
+      "night-road": 17,
+      "old-friend": 11,
+      "dictation": 52,
+      "pearl": 6,
+      "farewell": 39,
+      "look-back": 1
+    },
+    "origins": {
+      "night-road": "media/baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb.glb",
+      "old-friend": "media/4b37e0d0d500be42cda644f955724b461d0366b74622bb9755da332c7cf6e113.glb",
+      "dictation": "media/d73face4f760b8e4d091268911c91f47a4ab3bd47c4a86e2c788851c1bc350b7.glb",
+      "pearl": "media/0ae3bc5f82552a2c2e6f6cbfe7be32b2004a02e05892a13f45778903ee141b98.glb",
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb",
+      "look-back": "media/76dafea206eb13edcc5a4afecab08133848f53052fcd57b67ebdabfa1644697d.glb"
+    }
+  },
+  "falls": {
+    "title": "三级叠瀑",
+    "category": "山水与装帧",
+    "detail": "上游叠瀑逐级落入前景静潭。",
+    "model": "media/741c7043820c7ade89d05705b7ab3fe4d0f828a722559df2bfb01eba9ea7229f.glb",
+    "preview": "media/cfe0796cf949f1ec8156ab9550f399c4359e2d41a0d3516e00d50a00f1e2c18e.png",
+    "triangles": 47487,
+    "reference": "ref-placeforest",
+    "version": "0.8",
+    "source": "night-eyes",
+    "uses": {
+      "night-eyes": 15
+    },
+    "origins": {
+      "night-eyes": "media/cfbc34620ab20356b8c03ead4b272f01a99cb32761617f30fb9ee672718505d9.glb"
+    }
+  },
+  "trees": {
+    "title": "溪岸密林",
+    "category": "植被",
+    "detail": "树根、层叠山石与近岸草木。",
+    "model": "media/4d3a8f4ed442ea4238c18ca481c4f41ebf85666e1a3cc249737123d467e75e01.glb",
+    "preview": "media/c239287c398d4a6aff4f4138430e9d3a1df78b88d9e2b1cb8fe19d0429ca2920.png",
+    "triangles": 50562,
+    "reference": "ref-placeforest",
+    "version": "0.8",
+    "source": "night-eyes",
+    "uses": {
+      "night-eyes": 15
+    },
+    "origins": {
+      "night-eyes": "media/cfbc34620ab20356b8c03ead4b272f01a99cb32761617f30fb9ee672718505d9.glb"
+    }
+  },
+  "binding": {
+    "title": "装帧与书页",
+    "category": "山水与装帧",
+    "detail": "布面封皮、书脊与不齐的纸边。",
+    "model": "media/4bc3e428dec3bdb8b199dab490a2c8fb4476ef61f83a5ed12db95335af3fc292.glb",
+    "preview": "media/0ec0bc54fc6a91acc72d8ff06487d9e4cc58f62211dda71ed363eaf85b99622a.png",
+    "triangles": 31910,
+    "reference": "ref-placeroad",
+    "version": "0.8",
+    "source": "old-friend",
+    "uses": {
+      "night-road": 1,
+      "rustle": 1,
+      "old-friend": 1,
+      "golden-years": 1,
+      "unsent": 1,
+      "eastbound": 1,
+      "riverside": 1,
+      "night-eyes": 1,
+      "dictation": 1,
+      "pearl": 1,
+      "farewell": 1,
+      "look-back": 1
+    },
+    "origins": {
+      "night-road": "media/baad9d46176c5325b7459c513f3157e1ea245c4ff37bf7ea81d3fc5c5b4611cb.glb",
+      "rustle": "media/5a79de62856d438f56b9f7605366e3742d2e90f7e7a30c5968dee2e892e9c489.glb",
+      "old-friend": "media/4b37e0d0d500be42cda644f955724b461d0366b74622bb9755da332c7cf6e113.glb",
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb",
+      "unsent": "media/cf7506aacb706f4853fb81502fa87efb78676f5012f88ee259830d13dfc66f80.glb",
+      "eastbound": "media/e35f2420e015d012fb10ee2236f8b91c87f1c7b62566212142a310cec096a803.glb",
+      "riverside": "media/83b1cb3b12f3e4d29ea5beacf4f6a350aee68b5b057448c72030d7fe045eb498.glb",
+      "night-eyes": "media/cfbc34620ab20356b8c03ead4b272f01a99cb32761617f30fb9ee672718505d9.glb",
+      "dictation": "media/d73face4f760b8e4d091268911c91f47a4ab3bd47c4a86e2c788851c1bc350b7.glb",
+      "pearl": "media/0ae3bc5f82552a2c2e6f6cbfe7be32b2004a02e05892a13f45778903ee141b98.glb",
+      "farewell": "media/08348c6fa3511dc032b112082dc2a756447aceb53c32854de34cf1fdab162eab.glb",
+      "look-back": "media/76dafea206eb13edcc5a4afecab08133848f53052fcd57b67ebdabfa1644697d.glb"
+    }
+  },
+  "alarm-range": {
+    "title": "商於 · 层山",
+    "category": "山水与装帧",
+    "detail": "四层远山与松林在路旁留出空地。",
+    "model": "media/c87cd87de99404603c0ecf37e6e85cbb5bed0b08dac6c8cf7b2eed9a8ba8eaa1.glb",
+    "preview": "media/7c8f0340a651a274652f1885081cd6f644e6a10b7973aa936ad277fb2853c22c.png",
+    "triangles": 64901,
+    "reference": "ref-placeroad",
+    "version": "0.8",
+    "source": "rustle",
+    "uses": {
+      "rustle": 1.08
+    },
+    "origins": {
+      "rustle": "media/5a79de62856d438f56b9f7605366e3742d2e90f7e7a30c5968dee2e892e9c489.glb"
+    }
+  },
+  "alarm-pine": {
+    "title": "商於 · 斜松",
+    "category": "植被",
+    "detail": "高枝让出人马受惊时的轮廓。",
+    "model": "media/761f7429ec35659cde0034369c1b4ea2608a76f24a83aaedd678ed4550aa0ea1.glb",
+    "preview": "media/f1e9c3f327d440609ea365e759da695efaf50135480a29f7e76af9d22b7a3b10.png",
+    "triangles": 11588,
+    "reference": "ref-placeroad",
+    "version": "0.8",
+    "source": "rustle",
+    "uses": {
+      "rustle": 1.08
+    },
+    "origins": {
+      "rustle": "media/5a79de62856d438f56b9f7605366e3742d2e90f7e7a30c5968dee2e892e9c489.glb"
+    }
+  },
+  "alarm-reeds": {
+    "title": "商於 · 芒草",
+    "category": "植被",
+    "detail": "银穗后藏着一双红眼。",
+    "model": "media/0e5e70a91450f3c552cae880ba665faba167e668a109ec88723bfcffb0739270.glb",
+    "preview": "media/ef0a157ccd2123974536a097e8370ab1481866a243938dd0e02fc1176d9ba594.png",
+    "triangles": 27584,
+    "reference": "ref-placeroad",
+    "version": "0.8",
+    "source": "rustle",
+    "uses": {
+      "rustle": 1.26
+    },
+    "origins": {
+      "rustle": "media/5a79de62856d438f56b9f7605366e3742d2e90f7e7a30c5968dee2e892e9c489.glb"
+    }
+  },
+  "spring": {
+    "title": "长安 · 杏花",
+    "category": "植被",
+    "detail": "两侧高枝和桥前低树沿石岸分布。",
+    "model": "media/0778223d012edc772ce066d912b9c8ab4866ed58047289f9e6aefde4d332ce83.glb",
+    "preview": "media/c7092a22ac1efbdbe938a642b0b3301d0634fc11ba6442de1a9c4a20646df589.png",
+    "triangles": 38214,
+    "reference": "ref-placecourt",
+    "version": "0.8",
+    "source": "golden-years",
+    "uses": {
+      "golden-years": 20
+    },
+    "origins": {
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb"
+    }
+  },
+  "lane": {
+    "title": "长安 · 石桥与街巷",
+    "category": "建筑",
+    "detail": "桥下水道连着石岸，巷道连接四个院落。",
+    "model": "media/dacda4dc172bbe50f15c8e9f82b2594556e8bf626059bd4dbded41e73e9a8215.glb",
+    "preview": "media/0581e138669b52a8bad5554049f6546fe33ca103401c01c906d204e232a934be.png",
+    "triangles": 62845,
+    "reference": "ref-placecourt",
+    "version": "0.8",
+    "source": "golden-years",
+    "uses": {
+      "golden-years": 20
+    },
+    "origins": {
+      "golden-years": "media/64125529d7cfe6ce2a0906fa6339928203da419af9be4cae70fd55df1abd4ac9.glb"
+    }
+  },
+  "river-falls": {
+    "title": "汝水 · 溪石与飞瀑",
+    "category": "山水与装帧",
+    "detail": "过溪处留出落脚的踏石。",
+    "model": "media/e629255035985a0167602bf1b21e11cc4ecf35e752d5af5ef8a7fa8d342a8a51.glb",
+    "preview": "media/861dae6ea7c087e6d0a97bcb27ff1995dfbc743d4c16aa58d31acdf7ce6dc12e.png",
+    "triangles": 19630,
+    "reference": "ref-placeriver",
+    "version": "0.8",
+    "source": "riverside",
+    "uses": {
+      "riverside": 13
+    },
+    "origins": {
+      "riverside": "media/83b1cb3b12f3e4d29ea5beacf4f6a350aee68b5b057448c72030d7fe045eb498.glb"
+    }
+  },
+  "river-trees": {
+    "title": "汝水 · 林岸",
+    "category": "植被",
+    "detail": "客舍外的山林。",
+    "model": "media/3c9f0b5c04a3fc50c5d75a77d8a114b0bbdea23616248d86eefa886d8b6d7886.glb",
+    "preview": "media/c4456e51a34260aabcf76bd319e6ce1c43a9a4ff483f496b4000830da8b6ff26.png",
+    "triangles": 16213,
+    "reference": "ref-placeriver",
+    "version": "0.8",
+    "source": "riverside",
+    "uses": {
+      "riverside": 20
+    },
+    "origins": {
+      "riverside": "media/83b1cb3b12f3e4d29ea5beacf4f6a350aee68b5b057448c72030d7fe045eb498.glb"
+    }
+  }
+}

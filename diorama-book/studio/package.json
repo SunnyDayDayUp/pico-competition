@@ -1,0 +1,16 @@
+{
+  "name": "rujuan-studio",
+  "productName": "入卷",
+  "version": "0.1.0",
+  "private": true,
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "build": "esbuild desktop/viewer.js --bundle --format=iife --target=chrome120 --outfile=web/viewer.bundle.js --minify --legal-comments=eof",
+    "start": "npm run build && electron ."
+  },
+  "devDependencies": {
+    "electron": "43.8.4",
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}
