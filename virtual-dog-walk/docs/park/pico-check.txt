@@ -1,0 +1,26 @@
+12-16 06:36:29.951  8436  8436 I DogPark : Loaded Park. Clips=[[Walk, Idle, Pant, Run, Jump, Pick], [Walk, Idle, Pant, Run, Jump, Pick], [Walk, Idle, Pant, Run, Jump, Pick]]
+12-16 06:36:29.970  8436  8436 I DogPark : task=REST pos=Vec(x=-6.15, z=1.28) y=0.0 clip=Idle valid=3
+12-16 06:36:32.437  8436  8436 I DogPark : task=APPROACH pos=Vec(x=-6.15, z=1.28) y=0.0 clip=Idle valid=3
+12-16 06:36:33.904  8436  8436 I DogPark : task=UP pos=Vec(x=-4.95, z=0.0) y=0.0 clip=Jump valid=3
+12-16 06:36:34.521  8436  8436 I DogPark : task=PERCH pos=Vec(x=-4.95, z=-1.52) y=0.45 clip=Pant valid=3
+12-16 06:36:36.438  8436  8436 I DogPark : task=DOWN pos=Vec(x=-4.95, z=-1.4918518518518518) y=0.4737611111111112 clip=Jump valid=3
+12-16 06:36:37.038  8436  8436 I DogPark : task=GREET pos=Vec(x=-4.95, z=0.0) y=0.0 clip=Pant valid=3
+12-16 06:36:38.510  8436  8436 I DogPark : task=FETCH pos=Vec(x=-4.95, z=0.0) y=0.0 clip=Idle valid=3
+12-16 06:36:40.287  8436  8436 I DogPark : task=PICK pos=Vec(x=-3.3421595005617624, z=-0.5909900214151366) y=0.0 clip=Pick valid=3
+12-16 06:36:41.109  8436  8436 I DogPark : task=RETURN pos=Vec(x=-3.3421595005617624, z=-0.5909900214151366) y=0.0 clip=Idle valid=3
+12-16 06:36:43.804  8436  8436 I DogPark : task=RELEASE pos=Vec(x=-5.745822687930395, z=2.6121329405016365) y=0.0 clip=Pick valid=3
+12-16 06:36:44.621  8436  8436 I DogPark : task=GREET pos=Vec(x=-5.745822687930395, z=2.6121329405016365) y=0.0 clip=Pant valid=3
+12-16 06:36:46.071  8436  8436 I DogPark : task=GO pos=Vec(x=-5.745822687930395, z=2.6121329405016365) y=0.0 clip=Idle valid=3
+12-16 06:37:21.739  8436  8436 I DogPark : input=JUMP accepted=true
+12-16 06:37:21.740  8436  8436 I DogPark : task=APPROACH pos=Vec(x=-7.898912250278549, z=-2.2884557520347917) y=0.0 clip=Walk valid=3
+12-16 06:37:24.521  8436  8436 I DogPark : task=UP pos=Vec(x=-4.95, z=0.0) y=0.0 clip=Jump valid=3
+12-16 06:37:25.138  8436  8436 I DogPark : task=PERCH pos=Vec(x=-4.95, z=-1.52) y=0.45 clip=Pant valid=3
+12-16 06:37:27.038  8436  8436 I DogPark : task=DOWN pos=Vec(x=-4.95, z=-1.52) y=0.45 clip=Jump valid=3
+12-16 06:37:27.654  8436  8436 I DogPark : task=GREET pos=Vec(x=-4.95, z=0.0) y=0.0 clip=Pant valid=3
+12-16 06:39:15.857  8436  8436 I DogPark : input=FETCH accepted=true
+12-16 06:39:15.857  8436  8436 I DogPark : task=FETCH pos=Vec(x=-4.95, z=0.0) y=0.0 clip=Idle valid=3
+12-16 06:39:18.037  8436  8436 I DogPark : task=PICK pos=Vec(x=-2.861102789382872, z=-1.4676774172591296) y=0.0 clip=Pick valid=3
+12-16 06:39:18.857  8436  8436 I DogPark : task=RETURN pos=Vec(x=-2.861102789382872, z=-1.4676774172591296) y=0.0 clip=Idle valid=3
+12-16 06:39:22.204  8436  8436 I DogPark : task=RELEASE pos=Vec(x=-5.762251613889014, z=2.6001128591524303) y=0.0 clip=Pick valid=3
+12-16 06:39:23.005  8436  8436 I DogPark : task=GREET pos=Vec(x=-5.762251613889014, z=2.6001128591524303) y=0.0 clip=Pant valid=3
+12-16 06:39:25.771  8436  8436 I DogPark : task=REST pos=Vec(x=-5.762251613889014, z=2.6001128591524303) y=0.0 clip=Idle valid=3

@@ -1,0 +1,23 @@
+dog_fast_run_02_005.bvh 3089 frames 120 Hz
+  running cycles 22 median forepaw phase separation / duration (s) / pitch range (deg) [ 0.261  0.362 11.205]
+dog_idle_002.bvh 929 frames 120 Hz
+  neck vs trunk yaw, absolute median and p90 (deg) [12.32 45.45]
+dog_jump_002.bvh 1125 frames 120 Hz
+  flight window 156 190 chest/hip peaks 166 183 next contacts LF RF LH RH [201, 195, 222, 217]
+  flight window 489 531 chest/hip peaks 503 520 next contacts LF RF LH RH [542, 536, 559, 555]
+  flight window 789 831 chest/hip peaks 803 821 next contacts LF RF LH RH [844, 836, 861, 852]
+dog_jump_high_001.bvh 1825 frames 120 Hz
+  flight window 545 599 chest/hip peaks 568 581 next contacts LF RF LH RH [607, 604, 622, 619]
+  flight window 918 976 chest/hip peaks 942 957 next contacts LF RF LH RH [984, 980, 1005, 998]
+  flight window 1333 1390 chest/hip peaks 1357 1373 next contacts LF RF LH RH [1397, 1395, 1410, 1409]
+dog_play_001.bvh 4949 frames 120 Hz
+  neck vs trunk yaw, absolute median and p90 (deg) [13.94 49.49]
+dog_quad_run_002.bvh 2977 frames 120 Hz
+  running cycles 13 median forepaw phase separation / duration (s) / pitch range (deg) [ 0.275  0.433 18.156]
+dog_quad_walk_001.bvh 13197 frames 120 Hz
+  neck vs trunk yaw, absolute median and p90 (deg) [ 6.6  18.09]
+dog_quad_walkrun_001.bvh 1157 frames 120 Hz
+  running cycles 4 median forepaw phase separation / duration (s) / pitch range (deg) [ 0.289  0.375 12.314]
+dog_zig_walk_002.bvh 3601 frames 120 Hz
+  neck vs trunk yaw, absolute median and p90 (deg) [22.17 51.95]
+Total 32849

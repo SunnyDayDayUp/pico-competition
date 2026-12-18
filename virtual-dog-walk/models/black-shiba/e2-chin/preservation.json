@@ -1,0 +1,24 @@
+{
+  "identical_embedded_texture_count": 3,
+  "matched_position_counts": {
+    "Black Shiba • E2": 104312,
+    "Umber iris": 13828,
+    "Orbital folds": 17440,
+    "Guard hair": 400130
+  },
+  "scope": "All iris and eyelid positions. Coat and hair outside the muzzle box, padded 8 mm for hairs.",
+  "muzzle_box_xyz_m": [
+    [
+      -0.049,
+      0.049
+    ],
+    [
+      0.397,
+      0.436
+    ],
+    [
+      0.288,
+      0.36
+    ]
+  ]
+}

@@ -1,0 +1,6 @@
+# Only authoring assets use LFS. Android runtime GLBs and the two park pages
+# must be available in ordinary Git checkouts, even with smudging disabled.
+models/**/*.blend filter=lfs diff=lfs merge=lfs -text
+models/**/*.glb filter=lfs diff=lfs merge=lfs -text
+models/**/preview.html filter=lfs diff=lfs merge=lfs -text
+models/black-shiba/preview/index.html filter=lfs diff=lfs merge=lfs -text

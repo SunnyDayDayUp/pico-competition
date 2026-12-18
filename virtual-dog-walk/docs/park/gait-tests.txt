@@ -1,0 +1,54 @@
+Shared simulation (JVM)
+Motion: [Idle, Turn, Walk, Trot, Crouch, Leap, Land, Pant, Canter, Pick, Drop]. Grip samples 1567, smallest paw joint separation 69 mm. Four-foot turn, deck walk, interrupted drop and pet passed.
+Passed: running into sniff, interrupted sniff, automatic sniff, both deck turns with support and clearance, low-speed reversal
+Passed: 78 swept routes, blocked room, 30/60/90 Hz replay, jump clearance, queued wait, 60 s continuous roaming, recall
+Auto: [REST, APPROACH, UP, PERCH, DOWN, GREET, FETCH, PICK, RETURN, RELEASE, GO, RECALL]
+
+Previous controller, 90 Hz
+Sprint trunk pitch range (deg) 2.97 short forepaw fractions 0.100 0.100 0.100 0.103
+UP chest-to-hip peak delay 11 ms, left-right forepaw difference 0 ms, first fore to first hind 122 ms
+DOWN chest-to-hip peak delay 11 ms, left-right forepaw difference 0 ms, first fore to first hind 122 ms
+Deck turn
+Cumulative near-ground paw travel (mm) 241 unsupported ticks 0
+Slow part of reversal
+Cumulative near-ground paw travel (mm) 236 unsupported ticks 14
+
+Current controller, 90 Hz
+Sprint trunk pitch range (deg) 12.15 short forepaw fractions 0.280 0.250 0.250 0.259 0.250 0.259
+UP chest-to-hip peak delay 100 ms, left-right forepaw difference 33 ms, first fore to first hind 111 ms
+DOWN chest-to-hip peak delay 89 ms, left-right forepaw difference 44 ms, first fore to first hind 122 ms
+Deck turn
+Cumulative near-ground paw travel (mm) 55 unsupported ticks 0
+Slow part of reversal
+Cumulative near-ground paw travel (mm) 58 unsupported ticks 0
+
+Skinned geometry (current controller and GLB)
+Steps 3420 gripped 784 max toy radius (mm) 29.000
+Minimum paw clearance (mm) -0.017 grip surface distance (mm) 29.128 29.128
+Labial rim closest to ball centre (mm) 29.164
+Chin • short coat closest to ball centre (mm) 29.164
+Mouth interior closest to ball centre (mm) 30.388
+Ivory closest to ball centre (mm) 29.128
+Guard hair closest to ball centre (mm) 30.140
+Black Shiba • E2 closest to ball centre (mm) 35.785
+Vibrissae closest to ball centre (mm) 42.599
+Tongue closest to ball centre (mm) 45.736
+Additional sniff steps 270 muzzle to ground minimum (mm) 13.814
+
+PICO 6.3.1 emulator log, park build
+12-16 10:27:18.125 11037 11037 I DogPark : Park skeleton: 37 joints [Root, Pelvis, Spine, Chest]
+12-16 10:27:18.126 11037 11037 I DogPark : Park skeleton: 37 joints [Root, Pelvis, Spine, Chest]
+12-16 10:27:18.126 11037 11037 I DogPark : Park skeleton: 37 joints [Root, Pelvis, Spine, Chest]
+12-16 10:27:18.146 11037 11037 I DogPark : task=REST pos=Vec(x=-6.15, z=1.28) y=0.0 motion=Idle grip=false skinned=false
+12-16 10:27:18.149 11037 11037 I DogPark : Applied joint poses to 3 skinned meshes
+12-16 10:27:20.616 11037 11037 I DogPark : task=APPROACH pos=Vec(x=-6.15, z=1.28) y=0.0 motion=Idle grip=false skinned=true
+12-16 10:27:22.666 11037 11037 I DogPark : task=UP pos=Vec(x=-4.95, z=0.0) y=0.0 motion=Crouch grip=false skinned=true
+12-16 10:27:23.816 11037 11037 I DogPark : task=PERCH pos=Vec(x=-4.95, z=-1.52) y=0.45 motion=Pant grip=false skinned=true
+12-16 10:27:26.332 11037 11037 I DogPark : task=DOWN pos=Vec(x=-4.95, z=-1.22) y=0.45 motion=Crouch grip=false skinned=true
+12-16 10:27:27.416 11037 11037 I DogPark : task=GREET pos=Vec(x=-4.95, z=0.0) y=0.0 motion=Pant grip=false skinned=true
+12-16 10:27:28.870 11037 11037 I DogPark : task=FETCH pos=Vec(x=-4.95, z=0.0) y=0.0 motion=Idle grip=false skinned=true
+12-16 10:27:31.299 11037 11037 I DogPark : task=PICK pos=Vec(x=-3.3787650064606334, z=-0.5775350246523083) y=0.0 motion=Pick grip=false skinned=true
+12-16 10:27:32.353 11037 11037 I DogPark : task=RETURN pos=Vec(x=-3.3787650064606334, z=-0.5775350246523083) y=0.0 motion=Idle grip=true skinned=true
+12-16 10:27:35.357 11037 11037 I DogPark : task=RELEASE pos=Vec(x=-5.748787975078423, z=2.6099179470764686) y=0.0 motion=Drop grip=true skinned=true
+12-16 10:27:36.399 11037 11037 I DogPark : task=GREET pos=Vec(x=-5.748787975078423, z=2.6099179470764686) y=0.0 motion=Pant grip=false skinned=true
+12-16 10:27:37.849 11037 11037 I DogPark : task=GO pos=Vec(x=-5.748787975078423, z=2.6099179470764686) y=0.0 motion=Idle grip=false skinned=true

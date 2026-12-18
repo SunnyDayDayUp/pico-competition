@@ -1,0 +1,13 @@
+Motion: [Idle, Turn, Walk, Trot, Crouch, Leap, Land, Pant, Canter, Pick, Drop]. Grip samples 1524, smallest paw joint separation 65 mm. Four-foot turn, deck walk, interrupted drop and pet passed.
+Passed: 78 swept routes, blocked room, 30/60/90 Hz replay, jump clearance, queued wait, 60 s continuous roaming, recall
+Auto: [REST, APPROACH, UP, PERCH, DOWN, GREET, FETCH, PICK, RETURN, RELEASE, GO, RECALL]
+Steps 3420 gripped 762 max toy radius (mm) 29.000
+Minimum paw clearance (mm) -0.017 grip surface distance (mm) 29.128 29.128
+Chin • short coat closest to ball centre (mm) 29.165
+Labial rim closest to ball centre (mm) 29.165
+Mouth interior closest to ball centre (mm) 30.388
+Ivory closest to ball centre (mm) 29.128
+Guard hair closest to ball centre (mm) 30.140
+Black Shiba • E2 closest to ball centre (mm) 35.794
+Vibrissae closest to ball centre (mm) 42.599
+Tongue closest to ball centre (mm) 45.736

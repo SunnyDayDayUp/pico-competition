@@ -1,0 +1,23 @@
+Pigmented guard hairs: 145367
+GLB verified: 428079 triangles; 37 joints; 3 embedded texture maps
+Eye.L verified rigid eye pivot and fixed lids 6914 vertices
+Eye.R verified rigid eye pivot and fixed lids 6914 vertices
+Tongue independent movement 3266 vertices
+Jaw test 5 deg, lower teeth movement mm 9.084
+Jaw test 9 deg, lower teeth movement mm 16.339
+Jaw test 14 deg, lower teeth movement mm 25.379
+Jaw test 0 deg, lower teeth movement mm 0.0
+Moving hair vertices: Jaw 14393
+Reimport deformation: Jaw 2.71 cm
+Moving hair vertices: Tail.03 37313
+Reimport deformation: Tail.03 2.72 cm
+Moving hair vertices: Forearm.R 5440
+Reimport deformation: Forearm.R 4.89 cm
+Moving hair vertices: Shin.L 7956
+Reimport deformation: Shin.L 4.8 cm
+Moving hair vertices: Ear.R 19454
+Reimport deformation: Ear.R 1.74 cm
+Moving hair vertices: Ear.L 20007
+Reimport deformation: Ear.L 1.74 cm
+Moving hair vertices: Head 214937
+Reimport deformation: Head 3.58 cm

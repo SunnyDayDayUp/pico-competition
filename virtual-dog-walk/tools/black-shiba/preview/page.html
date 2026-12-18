@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>黑柴 · 3D 预览</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;color:#252b31;--sub:#596168;--paper:rgba(255,255,255,.86);--rule:#1725361a;--hover:#0000000c;--act:#263133;--tint:#fff}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;user-select:none;background:radial-gradient(ellipse at 46% 30%,#faf9f6,#e7e6e2 62%,#d3d5d3);height:100vh;height:100dvh}body.night{background:radial-gradient(ellipse at 50% 35%,#53616b,#283137 75%);color:#f6f6f6;--sub:#c4cdd3;--paper:#182026e8;--rule:#ffffff1c;--hover:#ffffff17;--act:#f1f0e9;--tint:#15211e}
+#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none;outline:0;cursor:grab}canvas:active{cursor:grabbing}
+header,footer{position:absolute;left:0;right:0;display:flex;gap:14px;align-items:center;pointer-events:none}
+header{top:max(env(safe-area-inset-top),22px);justify-content:space-between;padding:0 26px}
+footer{bottom:max(env(safe-area-inset-bottom),22px);flex-direction:column}
+h1{font-size:21px;line-height:1.2;letter-spacing:.03em;font-weight:650;margin:0}
+small{font:600 10px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.16em;color:var(--sub)}
+.panel{border:1px solid var(--rule);display:flex;align-items:center;padding:5px;gap:3px;border-radius:30px;background:var(--paper);box-shadow:0 4px 19px #1a1c200c;backdrop-filter:blur(15px);pointer-events:auto}
+button{font:inherit;font-size:14px;font-weight:520;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;height:39px;cursor:pointer;color:inherit;background:none;border:0;border-radius:24px;white-space:nowrap;transition:background .15s}
+button:hover{background:var(--hover)}button[aria-pressed=true]{color:var(--tint);background:var(--act)}
+button:focus-visible{outline:2px solid #429d92;outline-offset:1px}
+.icon{padding:0;width:39px}svg{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rule{height:18px;border-left:1px solid var(--rule);margin:0 4px}
+#status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#e9e9e6;z-index:3;color:#384246;font-size:15px;padding:20px}
+#status[hidden]{display:none}
+.help{background:var(--paper);border-radius:16px;padding:2px 10px;font-size:12px;font-weight:480;color:var(--sub);letter-spacing:.04em;line-height:1.6;text-shadow:0 1px 6px var(--paper)}
+.touch{display:none}
+@media(pointer:coarse){.mouse{display:none}.touch{display:inline}}
+@media(max-width:650px){header{top:max(env(safe-area-inset-top),12px);padding:0 12px;gap:6px}h1{font-size:18px}small{font-size:9px;letter-spacing:.09em}.panel{padding:4px;gap:1px}button{font-size:13px;padding:0 11px;height:36px}.icon{width:35px}.rule{margin:0 1px}#rotate span{display:none}#rotate{padding:0;width:35px}footer{gap:10px;bottom:max(env(safe-area-inset-bottom),15px)}}
+@media(max-width:380px){button{padding:0 8px}.icon{width:30px}#rotate{width:30px}.help{font-size:11px}}
+@media(max-height:530px){footer{bottom:8px}.help,small{display:none}header{top:8px;padding:0 12px}.panel{padding:3px}button{height:33px}}
+</style>
+<body>
+<div id="stage"></div>
+<header>
+<div><h1>黑柴</h1><small>SHIBA INU &nbsp; / &nbsp; 3D</small></div>
+<div class="panel">
+<button id="rotate" aria-pressed="false" aria-label="自动旋转" title="自动旋转"><svg viewBox="0 0 24 24"><path d="M3 12a9 4.5 0 1 1 6 4.3M8 13l-2 3 3 3M12 3v2m0 14v2"/></svg><span>自动旋转</span></button>
+<button id="smile" aria-pressed="true" title="切换张嘴与闭嘴">张嘴</button>
+<div class="rule"></div>
+<button id="theme" class="icon" aria-label="深色背景" aria-pressed="false" title="切换背景"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 1 0 0-17" fill="currentColor"/></svg></button>
+<button id="reset" class="icon" title="恢复初始视角" aria-label="恢复初始视角"><svg viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 1 7M3.5 4v6h6"/></svg></button>
+<button id="expand" class="icon" aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</div>
+</header>
+<footer>
+<nav class="panel" aria-label="预设机位">
+<button data-view="whole">全身</button>
+<button data-view="head">头部</button>
+<button data-view="front">正脸</button>
+<button data-view="eyes">眼睛</button>
+<button data-view="side">侧面</button>
+<button data-view="tail">卷尾</button>
+</nav>
+<div class="help"><span class="mouse">拖动旋转　·　滚轮缩放　·　右键平移　·　双击聚焦</span><span class="touch">单指旋转　·　双指缩放或平移　·　双击聚焦</span></div>
+</footer>
+<div id="status" role="status">正在加载黑柴模型…</div>
+<script id="glb" type="application/octet-stream">__MODEL__</script>
+<script>/* __LICENSE__ */
+__SCRIPT__
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "exported_joints": 37,
+  "hierarchy_matches": true,
+  "original_hashes_match": true,
+  "triangles": 401763,
+  "packed": {
+    "Sable coat.png": [
+      4096,
+      4096
+    ],
+    "texture_metallic-texture_roughness": [
+      4096,
+      4096
+    ],
+    "texture_normal": [
+      4096,
+      4096
+    ]
+  },
+  "hair_count": 139951,
+  "poses": [
+    "Relaxed pant",
+    "Side glance"
+  ],
+  "ik_20mm_error_mm": {
+    "IK.Front.L": 9e-05,
+    "IK.Hind.L": 4e-05,
+    "IK.Front.R": 3e-05,
+    "IK.Hind.R": 4e-05
+  },
+  "export_sha256": "9cc90ca8b35e57ab44164cb9e3576b78d29a07fa4319f6950f6074861fdbe788"
+}

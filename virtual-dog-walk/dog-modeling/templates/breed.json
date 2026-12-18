@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "case_id": null,
+  "breed": null,
+  "target": null,
+  "as_of": null,
+  "appearance_references": [
+    {
+      "source": null,
+      "time_s": null,
+      "view": null,
+      "focus": null
+    }
+  ],
+  "motion_references": [
+    {
+      "source": null,
+      "time_s": null,
+      "view": null,
+      "focus": null
+    }
+  ],
+  "appearance": {
+    "body": null,
+    "muzzle": null,
+    "eyes": null,
+    "ears": null,
+    "tail": null,
+    "coat": null,
+    "markings": []
+  },
+  "measurements": {
+    "basis": null,
+    "withers_height_m": null,
+    "trunk_length_m": null,
+    "muzzle_length_m": null
+  },
+  "rig": {
+    "space": null,
+    "joint_count": null,
+    "foot_ik_controls": null,
+    "tail_joints": null,
+    "eye_radius_m": null,
+    "independent_controls": []
+  },
+  "runtime": {
+    "target": null,
+    "toy_radius_m": null,
+    "carry_jaw_deg": null,
+    "platform_height_m": null,
+    "max_sprint_mps": null,
+    "measured_headset_fps": null
+  },
+  "review": {
+    "status": "pending",
+    "scope": null,
+    "baseline_asset_id": null,
+    "preserve": [],
+    "unknowns": [],
+    "evidence": []
+  },
+  "asset_manifest": null
+}

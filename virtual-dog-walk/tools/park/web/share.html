@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src blob: data:; worker-src blob:">
+<title>小柴公园 · 一起散步</title>
+<style>
+:root{
+  font:14px/1.35 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  color:#173e31;--green:#164634;--lime:#d2f48a;--edge:clamp(12px,2vw,26px);
+  --bottom:max(var(--edge),env(safe-area-inset-bottom));--bar:76px
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#b7d7b7;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#view{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}body.aim #view,#map{cursor:crosshair}
+[hidden]{display:none!important}
+header,footer{position:fixed;left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));display:flex;pointer-events:none}
+header{top:max(var(--edge),env(safe-area-inset-top));justify-content:space-between;align-items:flex-start;gap:10px}
+footer{bottom:var(--bottom);align-items:flex-end;justify-content:center}
+.glass{border:1px solid #ffffffb3;background:rgba(255,254,246,.95);border-radius:22px;padding:5px;box-shadow:0 4px 20px #1d392622,0 2px 3px #10281918;pointer-events:auto}
+nav,.brand,.controls,button{display:flex;align-items:center}
+svg{height:20px;width:20px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.brand{padding:10px 17px 10px 10px;gap:11px}
+.logo{width:44px;height:44px;display:grid;place-items:center;background:var(--green);border-radius:15px;color:var(--lime)}
+.logo svg{height:25px;width:25px}
+h1{font-size:18px;margin:0;letter-spacing:.08em}
+#state{font-size:12px;line-height:1.5;color:#55715e;white-space:nowrap}
+#state::before{content:"";display:inline-block;width:7px;height:7px;background:#85b448;border-radius:50%;margin:0 6px 1px 0}
+.controls{gap:9px;flex-wrap:wrap;justify-content:flex-end}
+button{height:38px;justify-content:center;gap:6px;padding:0 13px;border:0;border-radius:16px;font:inherit;font-weight:600;background:transparent;color:inherit;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #f9923a}
+button:active{transform:scale(.96)}
+@media(hover:hover){button:hover{background:#1f674916}}
+button[aria-pressed=true]{background:var(--green);color:white}
+.tools button{width:38px;padding:0}
+.dock{padding:6px;gap:3px;border-radius:25px;position:relative}
+.dock button{flex-direction:column;height:62px;width:clamp(59px,5.5vw,76px);padding:0;font-size:13px;gap:4px}
+.dock svg{height:24px;width:24px}
+.dock button[aria-pressed=true]{background:var(--lime);color:#143928}
+#tip{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#102f25df;color:white;font-size:13px;padding:8px 16px;border:1px solid #fff3;border-radius:30px;pointer-events:none}
+.map{position:absolute;right:0;bottom:0;padding:5px;border-radius:20px}
+#map{width:clamp(130px,13vw,184px);display:block;border-radius:15px}
+#pad{display:none;position:absolute;left:0;bottom:0;width:100px;height:100px;background:#183a2b4f;border-radius:50%;touch-action:none;cursor:move}
+#pad i{display:block;border-radius:50%;width:34px;height:34px;border:2px solid #fff9;background:#ffffeb;box-shadow:0 3px 10px #15301940}
+.walking #pad{display:grid;place-items:center}
+#swipe{position:fixed;top:0;left:0;pointer-events:none;line-height:0;filter:drop-shadow(0 1px 2px #26352260)}
+#swipe svg{width:100%;height:auto;fill:#fff9e7;stroke:none}
+#splash{position:fixed;inset:0;background:#173e31;display:grid;place-content:center;text-align:center;color:white;gap:18px;letter-spacing:.06em;padding:24px}
+#splash svg{width:48px;height:48px;color:var(--lime);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:translateY(-8px)}}
+@media(max-width:990px){
+ .controls{gap:6px}.controls button{font-size:13px;padding:0 10px}.tools button{padding:0}
+ .map,#pad{bottom:calc(var(--bar) + 56px)}
+ .dock{gap:0}.dock button{width:clamp(49px,8vw,67px)}
+}
+@media(max-width:770px){
+ .camera svg{display:none}header{flex-wrap:wrap;align-items:center}
+ .controls{display:contents}header,.controls{gap:6px}
+ .tools{position:absolute;right:0;top:60px}
+ .brand{padding:7px 11px 7px 7px;gap:8px}.logo{width:36px;height:36px;border-radius:13px}
+ h1{font-size:16px}#state{font-size:11px}
+}
+@media(max-width:550px){
+ :root{--bar:65px}
+ .mode{position:absolute;left:0;top:58px}.tools{position:absolute;right:0;top:58px}
+ .controls button{height:34px;padding:0 10px}.tools button{width:33px;padding:0}
+ .glass{border-radius:19px}.mode,.tools,.camera{padding:4px}
+ .dock{width:100%;padding:4px;justify-content:space-between}
+ .dock button{height:55px;flex:1;min-width:0;font-size:clamp(10px,2.9vw,13px);gap:4px;border-radius:14px}
+ .dock svg{width:21px;height:21px}#tip{font-size:12px;padding:7px 12px}
+ #map{width:108px}#pad{width:88px;height:88px}
+}
+@media(max-height:520px){
+ :root{--bottom:max(7px,env(safe-area-inset-bottom));--edge:8px}
+ #map{width:93px}.map{padding:3px;bottom:66px}
+ .dock button{height:46px;width:clamp(41px,7.4vw,58px);font-size:11px;gap:2px}
+ .dock svg{width:19px;height:19px}.dock{padding:4px}
+ #pad{bottom:63px;height:72px;width:72px}
+ #tip{font-size:11px;padding:5px 10px;bottom:calc(100% + 4px)}
+ .camera svg{display:none}.controls button{height:30px}
+}
+@media(max-width:360px){.controls button{padding:0 7px}.brand{gap:6px}.logo{width:30px;height:30px}h1{font-size:14px}}
+@media(max-width:555px){.dock button{font-size:clamp(10px,2.65vw,12px);padding-inline:0}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="小柴公园，点地面指路，点小柴摸头"></canvas>
+<div id="swipe" hidden aria-hidden="true"><svg viewBox="0 0 100 80"><path d="M94 8Q61 61 6 58Q56 49 94 8M98 21Q73 61 33 66Q70 54 98 21"/></svg></div>
+<header>
+  <div class="glass brand"><span class="logo" data-icon="paw"></span><div><h1>小柴公园</h1><div id="state">四处逛逛</div></div></div>
+  <div class="controls">
+    <nav class="glass mode" aria-label="小柴的行动方式">
+      <button data-mode="autonomy" title="让小柴自己行动">自主</button>
+      <button data-mode="demo" title="从入口展示跳台和捡球">演示</button>
+      <button data-mode="manual" title="等候你的指令">手动</button>
+    </nav>
+    <nav class="glass camera" aria-label="视角">
+      <button data-view="follow" data-icon="focus">跟拍</button>
+      <button data-view="map" data-icon="map">全景</button>
+      <button data-view="walk" data-icon="eye">漫步</button>
+    </nav>
+    <nav class="glass tools" aria-label="场景">
+      <button id="reset" title="回到入口" aria-label="回到入口" data-icon="reset"></button>
+      <button id="full" title="全屏" aria-label="全屏" data-icon="full"></button>
+    </nav>
+  </div>
+</header>
+<footer>
+  <div class="glass" id="pad" aria-label="拖动摇杆移动主人"><i></i></div>
+  <nav class="glass dock" aria-label="与小柴互动">
+    <div id="tip">点小柴摸摸 · 点地面指路 · 拖动环视</div>
+    <button data-cmd="CALL" data-icon="call" title="召回 · R">召回</button>
+    <button data-cmd="FETCH" data-icon="ball" title="选择草地或小地图上的落点">扔球</button>
+    <button data-cmd="SPRINT" data-icon="dash" title="快跑 · F">快跑</button>
+    <button data-cmd="MOUNT" data-icon="jump" title="上下台 · U　往返跳台 · J"><span id="mountLabel">上台</span></button>
+    <button data-cmd="PAT" data-icon="pat" title="选一处空地让小柴卧下 · 也可双击地面或按 P">拍地</button>
+<button data-cmd="PET" data-icon="heart">摸摸</button>
+    <button data-cmd="SNIFF" data-icon="sniff" title="闻闻 · N">闻闻</button>
+    <button data-cmd="EXPLORE" data-icon="run">自由跑</button>
+    <button data-cmd="SWAT" data-icon="swat" title="抽打 · H">抽打</button>
+    <button data-cmd="WAIT" data-icon="stop">等候</button>
+  </nav>
+  <div class="glass map"><canvas id="map" aria-label="点小地图指定目的地" width="600" height="300"></canvas></div>
+</footer>
+<div id="splash"><span data-icon="paw"></span><div id="load">正在进入小柴公园…</div>
+<noscript>请在开启 JavaScript 的浏览器中打开此文件。</noscript></div>
+<script>
+window.addEventListener('error',()=>{
+  if(!document.getElementById('splash').hidden)
+    document.getElementById('load').textContent='启动失败，请用支持 WebGL 2 的浏览器打开完整文件。';
+});
+</script>
+<!--bundle-->
+</body>
+</html>

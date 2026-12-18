@@ -1,0 +1,30 @@
+{
+  "identical_embedded_texture_count": 3,
+  "matched_position_counts": {
+    "Black Shiba • E2": 102315,
+    "Chin • short coat": 7165,
+    "Labial rim": 2356,
+    "Mouth interior": 5854,
+    "Tongue": 3266,
+    "Ivory": 1612,
+    "Umber iris": 13828,
+    "Orbital folds": 17440,
+    "Vibrissae": 1430,
+    "Guard hair": 418392
+  },
+  "scope": "All detail meshes, mandible and oral cavity. Coat outside the anterior neck box and all three vertices of each strand rooted outside it.",
+  "neck_box_xyz_m": [
+    [
+      -0.04,
+      0.04
+    ],
+    [
+      0.34,
+      0.403
+    ],
+    [
+      0.241,
+      0.293
+    ]
+  ]
+}

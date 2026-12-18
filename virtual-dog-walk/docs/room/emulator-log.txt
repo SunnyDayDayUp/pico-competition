@@ -1,0 +1,25 @@
+12-17 13:35:45.662 I/ShibaRoom( 4388): ready skins=3 menu=true activity=true
+12-17 13:35:46.405 I/ShibaRoom( 4388): scan anchors=105 floorCells=6513 obstacles=3833 y=0.4
+12-17 13:35:46.433 I/ShibaRoom( 4388): spawn floorCells=6513 range=1.6637307474468335
+12-17 13:35:46.436 I/ShibaRoom( 4388): skeleton applied=3/3
+12-17 13:35:47.749 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=0.6225674117536408 speed=2.4162995983146303 safe=true
+12-17 13:35:48.399 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=2.785019302517393 speed=2.562158425053169 safe=true
+12-17 13:35:57.799 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=5.66741153039971 speed=3.146666666666663 safe=true
+12-17 13:35:58.449 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=7.672890878698731 speed=1.71463701868536 safe=true
+12-17 13:35:59.483 I/ShibaRoom( 4388): task=RECALL motion=Turn distance=7.92860385214237 speed=0.0 safe=true
+12-17 13:36:00.132 I/ShibaRoom( 4388): task=RECALL motion=Trot distance=8.784861159421471 speed=1.6667822143873214 safe=true
+12-17 13:36:00.766 I/ShibaRoom( 4388): task=RECALL motion=Trot distance=9.607807874088028 speed=1.0517746735743028 safe=true
+12-17 13:36:13.766 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=13.461315255773314 speed=3.146666666666663 safe=true
+12-17 13:36:16.926 I/ShibaRoom( 4388): scan anchors=105 floorCells=6513 obstacles=3833 y=0.4
+12-17 13:36:25.516 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=18.26758431511236 speed=2.3989845314111897 safe=true
+12-17 13:36:26.166 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=20.426013966326845 speed=2.5670907055335497 safe=true
+12-17 13:36:30.483 I/ShibaRoom( 4388): task=RECALL motion=Idle distance=21.013374352194035 speed=0.0 safe=true
+12-17 13:36:31.132 I/ShibaRoom( 4388): task=RECALL motion=Trot distance=21.881733906180923 speed=1.6241337864587972 safe=true
+12-17 13:36:31.782 I/ShibaRoom( 4388): task=RECALL motion=Trot distance=22.690278729776967 speed=1.044600057728449 safe=true
+12-17 13:36:40.132 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=28.019980574576124 speed=3.112621747592535 safe=true
+12-17 13:36:46.975 I/ShibaRoom( 4388): scan anchors=105 floorCells=6513 obstacles=3833 y=0.4
+12-17 13:36:47.452 I/ShibaRoom( 4388): cue=SPRINT ok=true
+12-17 13:36:48.099 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=31.962273527308984 speed=3.146666666666663 safe=true
+12-17 13:36:48.732 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=33.822871281305545 speed=1.3827072886516134 safe=true
+12-17 13:36:56.949 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=36.477490080338136 speed=3.0933333333333297 safe=true
+12-17 13:36:57.599 I/ShibaRoom( 4388): task=SPRINT motion=Gallop distance=38.51381802319913 speed=1.7045668259074904 safe=true

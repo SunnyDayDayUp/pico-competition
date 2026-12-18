@@ -1,0 +1,37 @@
+{
+  "exported_joints": 37,
+  "hierarchy_matches": true,
+  "original_hashes_match": true,
+  "chin_sha256": {
+    "shiba-chin.glb": "4bf8caa35eecec100bfa6d3f7f6190dc28688c76237efd9d04c872fca82f4f6e",
+    "shiba-chin.blend": "39bcb4951704806c811d9d78047fa8d247f196b494a6972fab6b2eb506026d50",
+    "preview.html": "7287c46dee2c429c93beba44820ad0838625425e4ca57e3e01a8749da5440276"
+  },
+  "triangles": 428079,
+  "packed": {
+    "Sable coat.png": [
+      4096,
+      4096
+    ],
+    "texture_metallic-texture_roughness": [
+      4096,
+      4096
+    ],
+    "texture_normal": [
+      4096,
+      4096
+    ]
+  },
+  "hair_count": 145367,
+  "poses": [
+    "Relaxed pant",
+    "Side glance"
+  ],
+  "ik_20mm_error_mm": {
+    "IK.Front.L": 9e-05,
+    "IK.Hind.L": 4e-05,
+    "IK.Front.R": 3e-05,
+    "IK.Hind.R": 4e-05
+  },
+  "export_sha256": "fa6b2e747a523b67f42baaf96e070cbd1f21fcfbe00bb7862fd2236019690918"
+}

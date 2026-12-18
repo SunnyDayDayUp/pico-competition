@@ -1,0 +1,43 @@
+2026-12-16 | 小柴公园 · 黑柴运行模型 | 只读复测
+输入为已有 90 Hz 公园模块与 app/src/park/assets/park/shiba.glb，未重跑 Blender。
+v25.2.1
+a49f449f66ab658d5ee3be0cc036f8631b15c7d5a9bca64b7aae068d0ef832f7  build/park/js/park.mjs
+caa132e71a1b84a64cc12034eadddfc4c5014b919c528f45eb95a20e292c3873  app/src/park/assets/park/shiba.glb
+
+node tools/park/check-skin.mjs --trace
+Steps 3420 gripped 784 max toy radius (mm) 29.000
+Minimum paw clearance (mm) -0.017 grip surface distance (mm) 29.128 29.128
+Labial rim closest to ball centre (mm) 29.164
+Chin • short coat closest to ball centre (mm) 29.164
+Mouth interior closest to ball centre (mm) 30.388
+Ivory closest to ball centre (mm) 29.128
+Guard hair closest to ball centre (mm) 30.140
+Black Shiba • E2 closest to ball centre (mm) 35.785
+Vibrissae closest to ball centre (mm) 42.599
+Tongue closest to ball centre (mm) 45.736
+Additional sniff steps 270 muzzle to ground minimum (mm) 13.814
+straight ticks 70 422 near floor % 39.9 41.9 40.8 39.7 steps 13 12 12 13
+80RH 81LF 94LH 95RF 108RH 109LF 122LH 123RF 136RH 137LF 150LH 151RF 164RH 165LF 178LH 179RF 192RH 193LF 206LH 207RF 220RH 221LF 234LH 235RF 249LF 249RH 262LH 263RF 277LF 277RH 290LH 291RF 305LF 305RH 319RF 319LH 333LF 333RH 347RF 347LH 361LF 361RH 375RF 375LH 389LF 389RH 403RF 403LH 417LF 417RH
+carrying ticks 495 714 near floor % 43.6 39.5 39.1 43.6 steps 8 7 7 8
+500LF 500RH 514LH 515RF 529LF 529RH 543LH 544RF 558LF 558RH 572LH 573RF 587LF 587RH 601LH 602RF 616LF 616RH 630LH 631RF 645LF 645RH 659LH 660RF 674LF 674RH 688LH 689RF 703LF 703RH
+roaming ticks 270 437 near floor % 45.8 47.0 43.5 42.3 steps 5 6 6 5
+279RF 279LH 295LF 295RH 310RF 310LH 326LF 326RH 341RF 341LH 357LF 357RH 372RF 372LH 387LF 387RH 402RF 402LH 417LF 417RH 432RF 432LH
+fast left ticks 87 246 near floor % 25.0 28.8 25.0 22.5 steps 6 6 6 6
+89LH 93RH 100RF 107LF 116LH 120RH 127RF 134LF 143LH 147RH 154RF 161LF 170LH 174RH 181RF 188LF 197LH 201RH 208RF 215LF 224LH 228RH 235RF 242LF
+fast right ticks 86 166 near floor % 28.4 27.2 22.2 24.7 steps 3 3 3 3
+93RH 97LH 104LF 111RF 120RH 124LH 131LF 138RF 147RH 151LH 158LF 166RF
+solo sprint ticks 127 248 near floor % 24.6 26.2 21.3 21.3 steps 5 5 5 5
+132RH 136LH 139LF 146RF 155RH 160LH 163LF 170RF 179RH 183LH 187LF 194RF 203RH 207LH 211LF 218RF 227RH 231LH 234LF 241RF
+Mount clearance (mm) -0.017 contacts LF RF LH RH [ 71, 67, 84, 81 ] fore to hind (ms) 156
+
+node tools/park/check-gait.mjs
+Sprint trunk pitch range (deg) 13.61 short forepaw fractions 0.259 0.259 0.259 0.259 0.259 0.259
+UP chest-to-hip peak delay 100 ms, left-right forepaw difference 33 ms, first fore to first hind 111 ms
+DOWN chest-to-hip peak delay 89 ms, left-right forepaw difference 44 ms, first fore to first hind 122 ms
+Deck turn
+Cumulative near-ground paw travel (mm) 56 unsupported ticks 0
+Slow part of reversal
+Cumulative near-ground paw travel (mm) 58 unsupported ticks 0
+
+node tools/park/check-replay.mjs
+Replay passed: 60 s rolling window, immutable bones/ball/path, short clips, reset, slow motion and variable frame time.

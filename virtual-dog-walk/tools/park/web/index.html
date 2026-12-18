@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>小柴公园 · 3D 散步模拟</title>
+<style>
+:root{font-family:"PingFang SC",system-ui,sans-serif;color:#203528;--pine:#184b39;--glass:rgba(255,254,246,.94);--lime:#cff683}
+*{box-sizing:border-box}body{margin:0;background:#b3d4c0;overflow:hidden;user-select:none}
+#view{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}body.aim #view{cursor:crosshair}
+header,footer{position:absolute;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;left:24px;right:24px}
+header{top:22px}footer{bottom:22px;align-items:flex-end}
+.group,button{display:flex;align-items:center;gap:7px}
+.glass{background:var(--glass);border:1px solid #fff9;border-radius:22px;backdrop-filter:blur(18px);box-shadow:0 6px 22px #19351d26,0 1.5px 3px #173b2415;pointer-events:auto}
+.brand{gap:12px;padding:10px 17px 10px 11px}
+.logo{background:var(--pine);display:grid;place-items:center;width:42px;height:42px;border-radius:15px;color:var(--lime)}
+h1{font-size:18px;margin:0;letter-spacing:.07em;line-height:1.2}
+small{font-size:11px;letter-spacing:.045em;color:#647269;font-weight:550}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+button{border:0;padding:0 13px;height:39px;border-radius:16px;background:none;font:600 14px inherit;font-family:inherit;font-size:14px;font-weight:600;color:inherit;cursor:pointer;justify-content:center;white-space:nowrap;transition:background .18s,color .18s}
+button:hover{background:#184b3912}button:active{transform:scale(.97)}button:focus-visible{outline:3px solid #ed9833}
+button[aria-pressed=true]{background:var(--pine);color:white}
+.switch{padding:5px;gap:1px}.switch button{height:36px;font-size:13px}.switch svg{width:17px}
+.right{display:flex;gap:10px;align-items:center}
+.tools{padding:5px;gap:2px}.tools button{padding:0;width:36px;height:36px}
+.dock{display:flex;gap:6px;padding:7px;position:relative;border-radius:25px}
+.dock button{min-width:73px;height:61px;flex-direction:column;font-size:13px;gap:4px;border-radius:18px}
+#swipe{position:absolute;inset:0 auto auto 0;pointer-events:none;line-height:0;filter:drop-shadow(0 1px 2px #26352260)}
+#swipe svg{width:100%;height:auto;fill:#fff9e7;stroke:none}
+.dock svg{width:24px;height:24px;stroke-width:1.8}
+.dock button[aria-pressed=true]{background:var(--lime);color:#183b2a}
+.dock i{height:34px;border-left:1px solid #24453420;margin:0 1px}
+#tip,#status{color:white;background:#112b22ce;border:1px solid #ffffff36;border-radius:22px;backdrop-filter:blur(12px);font-size:13px;font-weight:500;padding:8px 15px;box-shadow:0 2px 9px #122b1921;white-space:nowrap}
+#tip{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);pointer-events:none}
+#status{display:flex;align-items:center;gap:8px;position:absolute;top:75px;left:0;padding:7px 14px}
+#status i{height:7px;width:7px;border-radius:50%;background:var(--lime)}
+#state{color:var(--lime)}#meters{font-variant-numeric:tabular-nums}
+#map{display:block;width:180px;border-radius:15px;cursor:crosshair}
+.map{padding:6px;border-radius:20px;background:#fffef0d9;margin-left:auto}
+#slow{font:600 14px system-ui;font-variant-numeric:tabular-nums}#slow[aria-pressed=true]{background:var(--lime);color:var(--pine)}
+#splash{position:fixed;inset:0;background:#183f32;display:grid;place-content:center;text-align:center;color:white;gap:20px;letter-spacing:.1em}
+#splash svg{margin:auto;width:55px;height:55px;color:var(--lime);animation:pulse 1s infinite alternate}
+#splash[hidden]{display:none}@keyframes pulse{to{transform:translateY(-8px)}}
+@media (min-width:980px){.dock{position:absolute;left:50%;transform:translateX(-50%)}}
+@media(max-width:979px){header,footer{left:15px;right:15px}.map{margin-bottom:0}.dock{gap:2px}.dock button{min-width:60px;padding:0 10px}#map{width:152px}}
+@media(max-width:750px){.switch button{padding:0 10px}.switch svg{display:none}header,footer{left:12px;right:12px}header{top:14px}footer{justify-content:center;bottom:14px}.map{position:absolute;right:0;bottom:122px;padding:4px}#map{width:117px}.brand{padding:9px 12px;gap:8px}.logo{width:32px;height:32px;border-radius:12px}h1{font-size:16px}small{font-size:10px}.tools{position:absolute;right:0;top:56px}.dock button{min-width:55px;height:53px;font-size:12px;gap:2px}.dock svg{width:21px;height:21px}#status{top:65px}#tip{font-size:12px}.dock{padding:6px}.dock i{display:none}}
+@media(max-width:555px){.switch button{font-size:12px;padding:0 8px}.dock button{padding:0;min-width:0;flex:1}.dock{width:100%;max-width:440px}#tip{padding:7px 10px}.tools button{width:32px}.brand .logo{display:none}.brand{padding:8px 13px}.map{opacity:.91}#status{font-size:12px}}
+@media(max-height:470px) and (min-width:760px){header{top:8px}footer{bottom:8px}.map{display:none}.dock button{height:43px;flex-direction:row}.dock svg{height:18px;width:18px}#tip{bottom:calc(100% + 5px)}}
+@media(min-width:980px) and (max-width:1240px){.dock button{min-width:61px;padding:0 9px}#map{width:154px}}
+@media(max-height:470px) and (max-width:759px){.map,#tip{display:none}footer{bottom:6px}.dock button{height:43px;gap:0}.dock svg{width:17px;height:17px}}
+@media(max-width:395px){.tools button{width:29px}.tools{gap:0}.dock{padding:5px}.dock button{font-size:11px}}
+
+@media(min-width:751px) and (max-width:830px){.dock button{min-width:52px;padding:0 6px}}
+@media(min-width:980px) and (max-width:1040px){.dock button{min-width:55px;padding:0 6px}}
+@media(max-width:365px){.dock button{font-size:10px}.dock{gap:0}}
+a{color:inherit;text-decoration:none}
+#switchView{border-radius:14px;display:grid;place-items:center;width:36px;height:36px}
+#switchView:hover{background:#184b3912}
+body.review{background:#f4f5eb}
+.review header,.review footer,#review[hidden]{display:none}
+#review{height:100dvh;display:flex;flex-direction:column;gap:13px;padding:19px clamp(14px,2.3vw,48px) 18px;max-width:1980px;margin:auto}
+.reviewTitle,.reviewBar,.reviewTitle>div{display:flex;align-items:center;gap:13px}
+.reviewTitle{justify-content:space-between}
+.reviewTitle a{font-size:14px;color:var(--pine);font-weight:600}
+.reviewTitle h2{font-size:21px;margin:0;letter-spacing:.04em}
+#clips{display:flex;gap:3px;overflow-x:auto;flex:none;scrollbar-width:thin}
+#clips button{height:34px}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:20px;isolation:isolate;background:#bed5ca}
+#stage span{position:absolute;left:15px;top:15px;pointer-events:none;background:#173e34e8;padding:7px 16px;border-radius:20px;font-weight:600;font-size:13px;color:white}
+#stage span+span{left:calc(50% + 15px);color:#163f31;background:var(--lime)}
+#stage:after{content:'';position:absolute;inset:0 auto 0 50%;width:3px;background:#f4f5eb;pointer-events:none}
+#stage.stack span+span{left:15px;top:calc(50% + 15px)}
+#stage.stack:after{inset:50% 0 auto 0;width:auto;height:3px}
+#stage #view{z-index:-1}
+#studyFilm{position:absolute;inset:0 auto auto 0;width:50%;height:100%;object-fit:contain;pointer-events:none;background:#152c24}
+#stage.stack #studyFilm{width:100%;height:50%}
+#sourceTime{position:absolute;bottom:13px;left:14px;background:#102d25df;color:white;border-radius:12px;padding:5px 10px;pointer-events:none;font:550 12px system-ui;font-variant-numeric:tabular-nums}
+#stage.stack #sourceTime{inset:10px 10px auto auto}
+#note a{white-space:nowrap;font-weight:650;text-decoration:underline;text-underline-offset:3px;color:#28624d}
+#clips button{flex-shrink:0}
+#clips button.real:before{content:"";display:inline-block;width:7px;height:7px;background:#d28144;border-radius:50%;margin-right:7px}
+#clips button.real[aria-pressed=true]:before{background:var(--lime)}
+#clips button.real+button:not(.real){margin-left:9px}
+.contact-strip{position:absolute;left:25%;bottom:12px;display:flex;gap:3px;transform:translateX(-50%);pointer-events:none;background:#102d25dc;color:#e5ece3;padding:4px;border-radius:14px}
+.contact-strip[hidden]{display:none}
+.contact-strip+.contact-strip{left:75%}
+.contact-strip b{font-size:12px;line-height:1;white-space:nowrap;font-weight:550;padding:6px 9px;border-radius:10px}
+.contact-strip b.down{background:var(--lime);color:#153f30}
+#stage.stack .contact-strip{left:50%;bottom:calc(50% + 7px)}
+#stage.stack .contact-strip+.contact-strip{bottom:7px}
+#stage.stack #studyFilm:not([hidden])~.contact-strip+.contact-strip{inset:calc(50% + 14px) 10px auto auto;transform:none}
+@media(max-width:385px){#stage.stack #referenceLabel,#stage.stack #sourceTime{font-size:10px;padding:5px 7px}}
+@media(max-width:740px),(max-height:560px){.contact-strip{bottom:6px;gap:1px;padding:3px}.contact-strip b{font-size:11px;padding:4px 6px}}
+.reviewBar{gap:6px}.reviewBar button,#rate{background:#e2e9dc;height:38px;border-radius:15px;font-weight:600;font-size:13px}
+#playPair{color:white;background:var(--pine);width:74px}
+#scrub{flex:1;min-width:35px;cursor:pointer;accent-color:var(--pine);margin:0 12px}
+#tick{font:600 14px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;width:53px}
+#rate{font-family:inherit;border:0;color:var(--pine);padding:0 10px;cursor:pointer}
+#note{margin:0;font-size:14px;line-height:1.6}
+@media(max-width:690px){
+ #review{gap:8px;padding:10px}.reviewTitle small{display:none}.reviewTitle h2{font-size:17px}
+ #stage span{font-size:12px;padding:5px 10px;top:10px;left:10px}
+ #note{font-size:12px;min-height:3.2em}.reviewBar{gap:4px;flex-wrap:wrap}.reviewBar button,#rate{padding:0 8px;height:33px}
+ #playPair{width:48px}#tick{font-size:12px;width:auto}#scrub{order:-1;flex-basis:100%;margin:3px 0}
+ #clips button{padding:0 11px;font-size:13px}
+}
+@media(max-height:480px){#note,.reviewTitle small{display:none}#review{padding:6px 10px;gap:3px}}
+/* Paused replay replaces the interaction dock, leaving the stage unobstructed. */
+body.replaying footer,body.replaying #camera,body.replaying #slow,body.replaying #switchView{display:none}
+body.replaying .tools{position:static}
+body.replaying #pause{background:var(--pine);color:white;width:auto;padding:0 13px 0 9px;gap:3px}
+body.replaying #pause:after{content:'继续模拟';font-size:13px}
+body.replaying #status{top:calc(100% + 9px)}
+body.replaying #status i{background:#ffbf79}
+body.marking #view{cursor:crosshair}
+#replay{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(790px,calc(100% - 24px));padding:9px 15px 10px;box-shadow:0 8px 32px #18392c36}
+#replay[hidden],#hold[hidden],#pin[hidden],#exportBox [hidden]{display:none}
+.replay-top,.frame-tools,.playback,.export-title{display:flex;align-items:center}
+.replay-top{gap:13px;margin-bottom:8px}
+.replay-top button{width:32px;height:32px;padding:0;border-radius:50%}
+.playback{gap:5px}
+#runClip{background:var(--pine);color:var(--lime)}
+#runClip svg{width:17px;height:17px}
+#clipTime,#clipIndex{white-space:nowrap;font-size:13px;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+#clipTime{font-weight:700;color:var(--pine)}
+#clipIndex{margin-left:auto;color:#496453}
+#timeline{position:relative;height:48px;isolation:isolate;touch-action:none}
+#film{position:absolute;inset:0;display:flex;border-radius:10px;overflow:hidden;background:#284831;gap:1px}
+#film canvas{width:0;flex:1;object-fit:cover;height:100%}
+#cursor{position:absolute;top:-3px;bottom:-3px;width:4px;border-radius:4px;background:#e5ff90;box-shadow:0 0 0 1.5px #143d28,0 1px 5px #0008;transform:translateX(-50%);pointer-events:none}
+#cursor:before{content:'';position:absolute;left:-4px;top:-1px;width:12px;height:6px;border-radius:6px;background:inherit;box-shadow:0 -1px 0 1px #143d28}
+#timeline:focus-within{outline:2px solid #367559;outline-offset:4px;border-radius:10px}
+#seek{opacity:0;cursor:ew-resize;position:absolute;inset:-3px -8px;width:calc(100% + 16px);height:calc(100% + 6px);margin:0;touch-action:none}
+#replay button:disabled{opacity:.4;cursor:default}
+.frame-tools{margin-top:10px;gap:5px}
+.frame-tools button{font-size:13px;height:35px;padding:0 13px;gap:6px;border-radius:13px}
+.frame-tools svg{width:17px;height:17px}
+#movie{background:#e3ecdc;margin-right:auto}
+#movie:hover{background:#d2e2ca}
+#copyStill,#download{background:var(--pine);color:#fff}
+#copyStill:hover,#download:hover{background:#28634e}
+#frameHint{color:#50695b;font-size:12px;text-align:center;margin-top:6px;line-height:16px}
+#pin{width:34px;height:34px;position:fixed;pointer-events:none;border:3px solid #ff6439;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 1.5px white,inset 0 0 0 1.5px white,0 2px 6px #211e1959}
+#hold{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#exportBox{border:none;padding:18px 20px;border-radius:23px;background:#fffef6;color:var(--pine);max-width:min(720px,calc(100% - 24px));width:max-content;min-width:min(330px,calc(100% - 24px));box-shadow:0 12px 50px #112e204a}
+#exportBox::backdrop{background:#10271db3;backdrop-filter:blur(4px)}
+.export-title{justify-content:space-between;margin-bottom:12px}
+#closeExport{font-size:22px;background:#e3ecdc;width:30px;height:30px;border-radius:50%;font-weight:400}
+#exportProgress{width:100%;height:12px;accent-color:var(--pine)}
+#exportBox p{font-size:13px;margin:10px 0}
+#moviePreview,#stillPreview{display:block;max-height:57dvh;max-width:100%;border-radius:13px;margin:auto;user-select:auto}
+#download{display:block;border-radius:13px;padding:11px;text-align:center;font-size:14px;font-weight:600}
+@media(max-width:570px){
+ #replay{padding:8px 10px 9px;width:calc(100% - 18px);border-radius:19px}
+ .replay-top{gap:7px}.playback{gap:1px}.replay-top button{width:30px;height:30px}
+ #clipTime,#clipIndex{font-size:12px;letter-spacing:0}
+ #timeline{height:41px}.frame-tools{gap:2px}.frame-tools button{padding:0 9px;gap:4px;font-size:12px}
+ #frameHint{font-size:11px;margin-top:4px}
+}
+@media(max-width:380px){.frame-tools button{padding:0 7px}#saveStill svg{display:none}#clipIndex{font-size:11px}.replay-top{gap:4px}body.replaying #reset{display:none}}
+@media(max-height:525px){#timeline{height:32px}#replay{padding:5px 12px;bottom:5px}.frame-tools{margin-top:6px}.replay-top{margin-bottom:6px}#frameHint{margin-top:2px}}
+/* Behaviour controls and live drives share one card below the status chip. */
+#mind{position:absolute;left:0;top:120px;width:282px;padding:8px 10px 10px;border-radius:20px;color:#183c30;font-variant-numeric:tabular-nums}
+.mind-top,.mind-top nav,#editSeed,#mindDetails,#seedEdit>div{display:flex;align-items:center}
+.mind-top{gap:5px}
+.mind-top nav{padding:3px;background:#e4eade;border-radius:14px;gap:1px}
+.mind-top button,#seedEdit button{font-size:12px;height:29px;padding:0 8px;border-radius:11px}
+.mind-top button:disabled{opacity:1;cursor:default}
+#editSeed svg{height:13px;width:13px;flex:none}
+#editSeed{margin-left:auto;color:#466554;font-size:11px;gap:4px;padding:0 2px}
+#seedValue{font-weight:650;color:#204637;font-size:12px}
+#foldMind{width:22px;padding:0;flex:none}
+#foldMind svg{width:16px;height:16px}
+#mind.mini #foldMind svg{transform:rotate(180deg)}
+#mind.mini #drives,#mind.mini #mindDetails,#seedEdit[hidden]{display:none}
+#mind.mini{padding-block:5px}
+#drives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 19px;margin:13px 5px 0}
+#drives>div{display:grid;grid-template-columns:16px 1fr auto;align-items:center;gap:4px;font-size:12px;font-weight:550}
+#drives svg{color:var(--tone);width:15px;height:15px;stroke-width:2.2}
+#drives strong{font:650 14px system-ui;font-variant-numeric:tabular-nums}
+#drives i,#drives b{display:block;height:5px;border-radius:6px}
+#drives i{background:#24453418;grid-column:1/-1;overflow:hidden}
+#drives b{background:var(--tone)}
+#mindDetails{justify-content:space-between;border-top:1px solid #193a2d1a;margin:12px 4px 0;padding-top:8px;font-size:11.5px;color:#536959}
+#mindWhy{font-weight:600;color:#24503e}
+#ownerRange{white-space:nowrap}
+#seedEdit{margin:9px 3px 0;padding:9px 0 1px;border-top:1px solid #193a2d24;font-size:12px;font-weight:600}
+#seedEdit>div{gap:5px;margin:7px 0}
+#seedEdit #seedNumber{box-sizing:border-box;min-width:0;width:0;flex:1;height:32px;background:white;border:1px solid #8fa69b;border-radius:10px;font:600 14px system-ui;color:#184b39;padding:0 8px}
+#seedEdit button{height:32px;background:#e0eadc}
+#seedEdit button[type=submit]{background:var(--pine);color:white}
+#seedEdit small{display:block;letter-spacing:0;font-size:11px;line-height:1.55}
+#mind:has(#seedEdit:not([hidden])) #drives,#mind:has(#seedEdit:not([hidden])) #mindDetails{display:none}
+header:has(#seedEdit:not([hidden])){z-index:2}
+header:has(#seedEdit:not([hidden])) + footer #tip{display:none}
+#seedEdit{max-height:calc(100dvh - 315px);overflow:auto;overscroll-behavior:contain}
+.driveTitle{justify-content:space-between}
+#seedEdit #defaults{background:none;font-size:11px;height:22px;color:#32694b;padding:1px 2px;text-decoration:underline}
+#initial{margin:0 0 6px;padding:0;border:none;min-width:0}
+#initial label{display:grid;grid-template-columns:42px 1fr 23px;gap:6px;align-items:center;height:26px;line-height:1}
+#initial input{margin:0;min-width:0;width:100%;cursor:pointer;accent-color:var(--tone)}
+#initial output{text-align:right}
+body.replaying #mind{top:calc(100% + 53px)}
+@media(max-width:750px){
+ #mind{top:113px;width:min(100%,460px);padding:6px 10px 8px;border-radius:18px;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;column-gap:6px}
+ .mind-top{display:contents}
+ .mind-top nav{grid-column:1;grid-row:1}
+ #editSeed{grid-column:3;grid-row:1}
+ #foldMind{grid-column:4;grid-row:1}
+ #drives,#seedEdit{grid-column:1/-1}
+ #seedEdit{max-height:calc(100dvh - 310px)}
+ #mind.mini{display:flex}
+ #drives{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:8px 4px 0}
+ #drives>div{font-size:11px;gap:3px;grid-template-columns:14px 1fr auto}
+ #drives strong{font-size:13px}
+ #drives svg{width:14px;height:14px}
+ #mindDetails{grid-row:1;grid-column:2;flex-direction:column;align-items:flex-start;margin:0 0 0 5px;padding:0;border:0;font-size:11px;line-height:1.4;white-space:nowrap}
+ #ownerRange{font-size:10px}
+ .mind-top button{height:26px;padding:0 12px}
+ #editSeed{font-size:12px;padding:0 5px}
+ #foldMind{width:26px}
+ #mind.mini{width:fit-content}
+ #mind.mini #editSeed{display:none}
+}
+@media(max-width:425px){
+ .mind-top button{padding:0 8px}
+ #editSeed{gap:2px;padding:0;font-size:11px}
+ #mindDetails{margin:0;font-size:10.5px}
+ #mind{column-gap:4px}
+ #seedValue{font-size:11px}
+ #status{padding-inline:9px;gap:5px}
+}
+@media(max-width:390px){
+ #drives>div{grid-template-columns:1fr auto;gap:2px}#drives svg{display:none}
+ #drives{gap:9px}#drives strong{font-size:12px}
+ .mind-top button{padding:0 6px;font-size:11px}
+ #editSeed span{font-size:10px}
+ #status{font-size:11px}
+}
+@media(max-width:350px){
+ #mind{padding-inline:6px}
+ #foldMind{width:17px}
+ #status i{display:none}
+ #status{font-size:10px;gap:3px}
+ #editSeed svg,#editSeed span{display:none}
+ #seedValue:before{content:"#"}
+ #mindDetails{font-size:10px}
+ #drives{gap:7px}
+}
+@media(max-height:540px) and (min-width:751px){
+ #mind{top:111px}#seedEdit{max-height:calc(100dvh - 160px)}#drives{margin-top:6px;gap:6px 15px}#mindDetails{margin-top:7px;padding-top:6px}
+}
+@media(max-height:560px){
+ #seedEdit{max-height:calc(100dvh - 245px)}
+}
+@media(min-width:980px) and (max-width:1240px){.dock button{min-width:clamp(50px,5vw,61px);padding:0 6px}}
+@media(min-width:751px) and (max-width:979px){.dock button{min-width:clamp(46px,6.55vw,60px);padding:0 4px}}
+@media(min-width:556px) and (max-width:750px){.dock button{min-width:48px;padding:0 5px}}
+@media(max-width:555px){.dock button{font-size:clamp(10px,2.65vw,12px)}.dock{gap:0}}
+</style>
+<canvas id="view" aria-label="三维小公园"></canvas>
+<div id="swipe" hidden aria-hidden="true">
+<svg viewBox="0 0 100 80"><path d="M94 8Q61 61 6 58Q56 49 94 8M98 21Q73 61 33 66Q70 54 98 21"/></svg>
+</div>
+<header>
+<div class="glass brand group"><span class="logo" data-icon="paw"></span><div><h1>小柴公园</h1><small>20 × 10 m　·　晴天</small></div></div>
+<div id="status"><i></i><span id="state" aria-live="polite">探索中</span><span id="meters">0.0 m</span></div>
+<div class="right">
+<nav id="camera" class="group glass switch" aria-label="视角">
+<button data-view="follow" data-icon="focus" aria-pressed="true">跟拍</button><button data-view="map" data-icon="map">全景</button><button data-view="walk" data-icon="eye">漫步</button>
+</nav>
+<div class="group tools glass">
+<a id="switchView" href="#compare" title="实拍与新旧动作对照" aria-label="实拍与新旧动作对照"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="M12 2v20M6 10l2 2-2 2m12-4-2 2 2 2"/></svg></a>
+<button id="slow" aria-label="慢动作" aria-pressed="false" title="慢动作 · L">1×</button>
+<button id="pause" title="暂停并回看最近 10 秒 · 空格" aria-label="暂停" data-icon="pause"></button>
+<button id="reset" title="自主模式按同一种子重跑，其他模式回到演示" aria-label="重置" data-icon="reset"></button>
+<button id="full" title="全屏" aria-label="全屏" data-icon="full"></button>
+</div></div>
+<section class="glass" id="mind" aria-label="小柴状态">
+  <div class="mind-top">
+    <nav aria-label="行为模式">
+      <button data-mode="demo" title="从入口重播原来的演示">演示</button>
+      <button data-mode="autonomy" title="演示中从入口开始，手动模式下就地继续">自主</button>
+      <button data-mode="manual" title="停止自主选择，等候指令">手动</button>
+    </nav>
+    <button id="editSeed" aria-label="种子与初始状态" aria-expanded="false" aria-controls="seedEdit" title="设置自主行为种子和四项初值">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m5 0h8M3 17h8m5 0h5"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="13.5" cy="17" r="2.5"/></svg><span>种子</span><b id="seedValue"></b>
+    </button>
+    <button id="foldMind" aria-label="收起小柴状态" aria-expanded="true" aria-controls="drives mindDetails">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+    </button>
+  </div>
+  <div id="drives"></div>
+  <div id="mindDetails"><span id="mindWhy"></span><span id="ownerRange"></span></div>
+  <form id="seedEdit" hidden>
+    <label for="seedNumber">自主种子 · 1 至 999999</label>
+    <div>
+      <input id="seedNumber" type="number" min="1" max="999999" step="1" required inputmode="numeric" autocomplete="off">
+      <button id="rollSeed" type="button" title="随机新种子，从入口开始">换种子</button>
+      <button type="submit">从头跑</button>
+    </div>
+    <div class="driveTitle">初始状态<button type="button" id="defaults">恢复默认值</button></div>
+    <fieldset id="initial" aria-label="自主行为初始状态"></fieldset>
+    <small>从入口开始会清空回看。种子、初值和操作相同时可复现。</small>
+  </form>
+</section>
+</header>
+<footer>
+<nav class="glass dock group" aria-label="与黑柴互动">
+<div id="tip">点地面指路 · 拖动环视 · 滚轮缩放</div>
+<button data-cmd="CALL" data-icon="call">召回</button>
+<button data-cmd="FETCH" data-icon="ball">扔球</button>
+<button data-cmd="SPRINT" data-icon="dash" title="快速跑步 · F">快跑</button>
+<button data-cmd="MOUNT" data-icon="jump" title="跳上台面或下来 · U　往返跳台 · J"><span id="mountLabel">上台</span></button>
+<button data-cmd="PAT" data-icon="pat" title="选一处空地让小柴卧下 · 也可双击地面或按 P">拍地</button>
+<button data-cmd="PET" data-icon="heart">摸摸</button><i></i>
+<button data-cmd="SNIFF" data-icon="sniff" title="低头闻闻 · N">闻闻</button>
+<button data-cmd="EXPLORE" data-icon="run">自由跑</button>
+<button data-cmd="SWAT" data-icon="swat" title="抽打 · H">抽打</button>
+<button data-cmd="WAIT" data-icon="stop">等候</button>
+</nav>
+<div class="glass map"><canvas id="map" aria-label="点小地图指定目的地" title="点击地图指路或选择抛球落点" width="600" height="300"></canvas></div>
+</footer>
+<section id="replay" class="glass" aria-label="暂停回看" hidden>
+  <div class="replay-top">
+    <div class="playback">
+      <button id="backFrame" aria-label="上一帧" title="上一帧 · ←"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5L9 12l10 7Z"/></svg></button>
+      <button id="runClip" aria-label="播放回放" title="播放回放"></button>
+      <button id="forwardFrame" aria-label="下一帧" title="下一帧 · →"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
+    </div>
+    <output id="clipTime"></output>
+    <output id="clipIndex"></output>
+  </div>
+  <div id="timeline">
+    <div id="film"></div>
+    <div id="cursor"></div>
+    <input id="seek" type="range" step="1" min="0" value="0" aria-label="拖动选择回放帧">
+  </div>
+  <div class="frame-tools">
+    <button id="movie"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>导出视频</button>
+    <button id="pinMode" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>标注</span></button>
+    <button id="saveStill"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>存图</button>
+    <button id="copyStill"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V3H4v12h1"/></svg>复制此帧</button>
+  </div>
+  <div id="frameHint" role="status"></div>
+</section>
+<div id="pin" aria-hidden="true" hidden></div>
+<canvas id="hold" hidden></canvas>
+<dialog id="exportBox">
+  <div class="export-title"><strong id="exportTitle"></strong><button id="closeExport" aria-label="关闭">×</button></div>
+  <progress id="exportProgress" value="0"></progress>
+  <video id="moviePreview" controls muted playsinline hidden></video>
+  <img id="stillPreview" alt="选中的回放帧" hidden>
+  <p id="exportNote" role="status"></p>
+  <a id="download" hidden>保存视频</a>
+</dialog>
+<main id="review" hidden>
+<div class="reviewTitle"><div><span class="logo" data-icon="paw"></span><h2>动作对照</h2><small>小柴公园　/　拖动旋转模型，滚轮缩放</small></div><a href="#">返回公园 ↗</a></div>
+<nav id="clips" aria-label="动作片段"></nav>
+<div id="stage"><canvas id="studyFilm" hidden aria-label="实拍视频逐帧对照"></canvas><span id="referenceLabel">上一版</span><span id="dogLabel">本轮精修</span><output id="sourceTime" hidden></output></div>
+<p id="note"></p>
+<div class="reviewBar">
+<button id="playPair" title="空格">暂停</button><button id="prevFrame" title="左方向键">上一帧</button><button id="nextFrame" title="右方向键">下一帧</button>
+<input id="scrub" type="range" min="0" value="0" step="1" aria-label="回放进度"><output id="tick"></output>
+<select id="rate" aria-label="播放速度"><option value=".25" selected>¼ ×</option><option value=".5">½ ×</option><option value="1">1 ×</option></select>
+<button id="align">复位视角</button>
+</div></main>
+<div id="splash"><span data-icon="paw"></span><div id="load">正在进入小柴公园…</div></div>
+<script src="park.js"></script>
+</html>

@@ -1,0 +1,234 @@
+{
+  "as_of": "2026-12-16",
+  "path_root": "virtual-dog-walk",
+  "appearance_baseline": "neck",
+  "source_clip": "references/clips/01-final-render.mp4",
+  "scope": "inputs 记录直接的模型和图像来源，不含全部代码依赖。guard_hairs 统计 Guard hair 材质的独立三角面。",
+  "assets": [
+    {
+      "id": "authored",
+      "inputs": [],
+      "purpose": "原版骨架、眼口、站姿及毛被",
+      "blender": {
+        "path": "models/black-shiba/black-shiba.blend",
+        "bytes": 21713006,
+        "sha256": "26d03a1ac9d10f76067dd7f3602929486d940b6f7bea1177a826b91d44b10db6"
+      },
+      "glb": {
+        "path": "models/black-shiba/black-shiba.glb",
+        "bytes": 33839764,
+        "sha256": "cf93894fa891273f87a917dcc8d9fb8dd6aa428edab0be51108a4fcc046cb4b7",
+        "meshes": 3,
+        "triangles": 260050,
+        "guard_hairs": 104942,
+        "embedded_images": 2,
+        "joints": 37,
+        "animations": []
+      }
+    },
+    {
+      "id": "editing-input",
+      "inputs": [
+        "authored"
+      ],
+      "purpose": "静态编辑输入，独立试验，仅有输入回读记录",
+      "glb": {
+        "path": "models/black-shiba/rodin-e/shiba-edit-input.glb",
+        "bytes": 12294780,
+        "sha256": "2fb9569f2985846036a91047bf6695060ce00c15b2b4d1cbe4b50426e42735b7",
+        "meshes": 1,
+        "triangles": 112128,
+        "guard_hairs": 0,
+        "embedded_images": 2,
+        "joints": 0,
+        "animations": []
+      }
+    },
+    {
+      "id": "standing",
+      "inputs": [
+        "authored"
+      ],
+      "purpose": "站姿构图",
+      "image": {
+        "path": "models/black-shiba/e2/inputs/standing.png",
+        "bytes": 3950573,
+        "sha256": "0325b48403e2b07abddda50e3e7645272991bdafcb9ba288b3b0bdf96207a3a5"
+      }
+    },
+    {
+      "id": "ref-1420",
+      "inputs": [],
+      "purpose": "录屏帧",
+      "image": {
+        "path": "models/black-shiba/e2/inputs/clip-14.20.png",
+        "bytes": 132314,
+        "sha256": "63d9e9d463503cf560417c9953f77c0e3ba6b5d6e1656062c781a1882894fff7"
+      }
+    },
+    {
+      "id": "ref-1470",
+      "inputs": [],
+      "purpose": "录屏帧",
+      "image": {
+        "path": "models/black-shiba/e2/inputs/clip-14.70.png",
+        "bytes": 133941,
+        "sha256": "345f711aa16536bdb0b10ec7710ef08ec4e4347f18a93260f285cb6f12654cd5"
+      }
+    },
+    {
+      "id": "guide",
+      "inputs": [
+        "standing",
+        "ref-1420",
+        "ref-1470"
+      ],
+      "purpose": "Seedream 5 Pro 生成的建模参考图",
+      "image": {
+        "path": "models/black-shiba/e2/guide.png",
+        "bytes": 5081276,
+        "sha256": "9dd3b9b485f0ddc75cc1380366fdf60b62867957182a31acfb90b158e4a4afd8"
+      }
+    },
+    {
+      "id": "static",
+      "inputs": [
+        "guide"
+      ],
+      "purpose": "Rodin 2.5 Extreme High 返回的静态表面",
+      "glb": {
+        "path": "models/black-shiba/e2/rodin/shiba.glb",
+        "bytes": 43978096,
+        "sha256": "2a2970f94eb43b7f6dcbfd06b82c0891eaab5dc52a24cad2d9611394ab6d7dfc",
+        "meshes": 1,
+        "triangles": 200000,
+        "guard_hairs": 0,
+        "embedded_images": 3,
+        "joints": 0,
+        "animations": []
+      }
+    },
+    {
+      "id": "e2",
+      "inputs": [
+        "authored",
+        "static"
+      ],
+      "purpose": "融合绑定",
+      "blender": {
+        "path": "models/black-shiba/e2/shiba-e2.blend",
+        "bytes": 54423150,
+        "sha256": "b34ad61fa631f129be23e09185acfeafb0454b152cb4fc4178ef124172ba6220"
+      },
+      "glb": {
+        "path": "models/black-shiba/e2/shiba-e2.glb",
+        "bytes": 67292668,
+        "sha256": "9cc90ca8b35e57ab44164cb9e3576b78d29a07fa4319f6950f6074861fdbe788",
+        "meshes": 3,
+        "triangles": 401763,
+        "guard_hairs": 139951,
+        "embedded_images": 3,
+        "joints": 37,
+        "animations": []
+      },
+      "checks": "models/black-shiba/e2/checks.json"
+    },
+    {
+      "id": "chin",
+      "inputs": [
+        "e2"
+      ],
+      "purpose": "下巴精修",
+      "blender": {
+        "path": "models/black-shiba/e2-chin/shiba-chin.blend",
+        "bytes": 55786300,
+        "sha256": "39bcb4951704806c811d9d78047fa8d247f196b494a6972fab6b2eb506026d50"
+      },
+      "glb": {
+        "path": "models/black-shiba/e2-chin/shiba-chin.glb",
+        "bytes": 70378180,
+        "sha256": "4bf8caa35eecec100bfa6d3f7f6190dc28688c76237efd9d04c872fca82f4f6e",
+        "meshes": 3,
+        "triangles": 428079,
+        "guard_hairs": 145367,
+        "embedded_images": 3,
+        "joints": 37,
+        "animations": []
+      },
+      "checks": "models/black-shiba/e2-chin/checks.json",
+      "preservation": "models/black-shiba/e2-chin/preservation.json"
+    },
+    {
+      "id": "neck",
+      "inputs": [
+        "chin"
+      ],
+      "purpose": "颈部精修，当前外观基线",
+      "blender": {
+        "path": "models/black-shiba/e2-neck/shiba-neck.blend",
+        "bytes": 55785568,
+        "sha256": "fb28c85019e8a01249e2f86f7a8d3b5352805ecb821cd975760482aefeba5fe8"
+      },
+      "glb": {
+        "path": "models/black-shiba/e2-neck/shiba-neck.glb",
+        "bytes": 70378180,
+        "sha256": "fa6b2e747a523b67f42baaf96e070cbd1f21fcfbe00bb7862fd2236019690918",
+        "meshes": 3,
+        "triangles": 428079,
+        "guard_hairs": 145367,
+        "embedded_images": 3,
+        "joints": 37,
+        "animations": []
+      },
+      "checks": "models/black-shiba/e2-neck/checks.json",
+      "preservation": "models/black-shiba/e2-neck/preservation.json"
+    },
+    {
+      "id": "park",
+      "inputs": [
+        "neck"
+      ],
+      "purpose": "小柴公园的轻量运行副本",
+      "glb": {
+        "path": "app/src/park/assets/park/shiba.glb",
+        "bytes": 8497224,
+        "sha256": "caa132e71a1b84a64cc12034eadddfc4c5014b919c528f45eb95a20e292c3873",
+        "meshes": 3,
+        "triangles": 93787,
+        "guard_hairs": 23500,
+        "embedded_images": 3,
+        "joints": 37,
+        "animations": [
+          "Walk",
+          "Idle",
+          "Pant",
+          "Run",
+          "Jump",
+          "Pick"
+        ]
+      }
+    },
+    {
+      "id": "default-app",
+      "inputs": [
+        "e2"
+      ],
+      "purpose": "默认应用的独立运行副本",
+      "glb": {
+        "path": "app/src/main/assets/models/shiba-e2-claude.glb",
+        "bytes": 5262424,
+        "sha256": "f9aab48cecce4dd3276f2025b57da9b239c03118386733cdc0b8c2c5a2b5a512",
+        "meshes": 3,
+        "triangles": 62203,
+        "guard_hairs": 14000,
+        "embedded_images": 3,
+        "joints": 37,
+        "animations": [
+          "Walk",
+          "Idle",
+          "Pant"
+        ]
+      }
+    }
+  ]
+}

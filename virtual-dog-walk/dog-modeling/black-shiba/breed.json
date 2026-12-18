@@ -1,0 +1,130 @@
+{
+  "format_version": 1,
+  "case_id": "black-shiba",
+  "breed": "柴犬",
+  "target": "追蝶录屏中的成年黑柴，外观与神态按同一个体核对",
+  "as_of": "2026-12-16",
+  "appearance_references": [
+    {
+      "source": "references/clips/01-final-render.mp4",
+      "time_s": 4.41,
+      "view": "侧面",
+      "focus": "口吻、下颌、前颈到胸口的轮廓"
+    },
+    {
+      "source": "references/clips/01-final-render.mp4",
+      "time_s": 6.91,
+      "view": "后上方",
+      "focus": "卷尾弯向和尾尖位置"
+    },
+    {
+      "source": "references/clips/01-final-render.mp4",
+      "time_s": 14.2,
+      "view": "斜前方",
+      "focus": "耳根、面罩和胸斑"
+    },
+    {
+      "source": "references/clips/01-final-render.mp4",
+      "time_s": 14.7,
+      "view": "偏正面",
+      "focus": "眼裂、眉斑和口鼻比例"
+    },
+    {
+      "source": "references/clips/01-final-render.mp4",
+      "time_s": 15.45,
+      "view": "开口近景",
+      "focus": "唇线、舌面和喉毛"
+    },
+    {
+      "source": "https://sketchfab.com/3d-models/dog-shiba-inu-000be38eaf2d42b5a3fc71cb2d5608d7",
+      "time_s": null,
+      "view": "网页多角度",
+      "focus": "补看眼睑、嘴角、耳廓，限外观观察"
+    }
+  ],
+  "motion_references": [
+    {
+      "source": "https://www.pexels.com/video/side-view-of-dog-running-in-slow-motion-9898378/",
+      "time_s": 1.25125,
+      "view": "侧面慢镜",
+      "focus": "快跑收腿与蹬伸，原帧 30 至 133"
+    },
+    {
+      "source": "https://www.pexels.com/video/a-dog-jumping-on-the-bench-8499342/",
+      "time_s": 0.5,
+      "view": "后方",
+      "focus": "跳上长椅，原帧 12 至 83，起跳时后脚在画外"
+    },
+    {
+      "source": "https://www.youtube.com/shorts/g0wzS67PEvI",
+      "time_s": null,
+      "view": "正面近景",
+      "focus": "摸头时向两侧展开耳尖、眯眼和抬鼻，公园保留站姿"
+    }
+  ],
+  "appearance": {
+    "body": "自然四脚站立，黑背与颈部毛量连续",
+    "muzzle": "中等长度、饱满，嘴角略高，颌下向喉部平滑过渡",
+    "eyes": "深棕黑、杏仁形，上睑贴合，反光克制",
+    "ears": "立耳，圆钝三角尖，耳根融入头骨",
+    "tail": "尾根高，向背上卷回，尾尖落侧按 6.91 秒后视核对",
+    "coat": "短密双层毛，颊、颈、尾可见针毛",
+    "markings": [
+      "浅棕眉点",
+      "米白颊毛和白喉",
+      "黑颈巾",
+      "浅色胸斑中间有黑色分隔",
+      "浅黄小腿与奶白趾端"
+    ]
+  },
+  "measurements": {
+    "basis": "录屏无标尺。下列未测项保留空值，不把 GLB 总高当成肩高。",
+    "withers_height_m": null,
+    "trunk_length_m": null,
+    "muzzle_length_m": null
+  },
+  "rig": {
+    "space": "glTF，米，+Y 向上，+Z 朝前，左右按犬自身",
+    "joint_count": 37,
+    "foot_ik_controls": 4,
+    "tail_joints": 6,
+    "eye_radius_m": 0.014,
+    "independent_controls": [
+      "Eye.L",
+      "Eye.R",
+      "Jaw",
+      "Tongue",
+      "Ear.L",
+      "Ear.R"
+    ]
+  },
+  "runtime": {
+    "target": "网页公园与独立 PICO 公园，物理头显性能待测",
+    "toy_radius_m": 0.029,
+    "carry_jaw_deg": 30.08,
+    "platform_height_m": 0.45,
+    "max_sprint_mps": 3.9,
+    "measured_headset_fps": null
+  },
+  "review": {
+    "status": "accept",
+    "scope": "颈部精修版的外观，后续动作另验",
+    "baseline_asset_id": "neck",
+    "preserve": [
+      "眼口与下巴",
+      "胸部花纹",
+      "原有骨架层级和眼口独立控制"
+    ],
+    "unknowns": [
+      "尾巴背面与腿内侧的信息不足",
+      "极端开口和连续摆尾变形",
+      "跨设备眼睑形变与性能"
+    ],
+    "evidence": [
+      "dog-modeling/black-shiba/neck-review.md",
+      "models/black-shiba/e2-neck/reference.jpg",
+      "models/black-shiba/e2-neck/neck-poses.json"
+    ]
+  },
+  "asset_manifest": "dog-modeling/black-shiba/assets.json"
+}

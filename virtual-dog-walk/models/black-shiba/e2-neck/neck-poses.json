@@ -1,0 +1,22 @@
+{
+  "neutral": {
+    "intersecting_pairs": 0,
+    "max_motion_mm": 0.0
+  },
+  "raise": {
+    "intersecting_pairs": 0,
+    "max_motion_mm": 36.434
+  },
+  "lower": {
+    "intersecting_pairs": 0,
+    "max_motion_mm": 34.0731
+  },
+  "left": {
+    "intersecting_pairs": 0,
+    "max_motion_mm": 30.3653
+  },
+  "right": {
+    "intersecting_pairs": 0,
+    "max_motion_mm": 30.3526
+  }
+}
