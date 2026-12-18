@@ -289,13 +289,19 @@ function renderLibrary(){
     }}));
   }
 }
-let historical=null, alternateScene=false;
+let historical=null, alternateScene=false, eastboundAvailable=false, unsentAvailable=false;
 function canCompare(){
-  return tab===4 && base==='/api/sangetsuki-long/' && ['night-road','golden-years'].includes(page().id);
+  return tab===4 && base==='/api/sangetsuki-long/' && Boolean(sceneVariant());
 }
 function sceneVariant(){
-  return page().id==='night-road' ? {key:'night-road',label:'月夜山行',seconds:22} :
-    {key:'four-scenes',label:'长安四景 · 四幕联排',seconds:44};
+  const {id,seconds}=page();
+  if(id==='riverside' && window.Rujuan3D?.river)return {key:'river',label:'汝水夜半 · 循声渡溪',seconds:25};
+  if(id==='eastbound' && eastboundAvailable)return {key:'eastbound',label:'再度东下 · 寒汀石阶',seconds};
+  if(id==='unsent' && unsentAvailable)return {key:'unsent',label:'请指正 · 青瓦灯影',seconds};
+  if(id==='night-eyes')return {key:'pool',label:'溪中影 · 林间叠瀑',seconds:36};
+  if(id==='golden-years')return {key:'four-scenes',label:'长安四景 · 四幕联排',seconds};
+  if(['night-road','rustle','old-friend','dictation','pearl','farewell'].includes(id))
+    return {key:'night-road',label:'月夜山行',seconds,query:id==='night-road'?'':'?chapter='+id};
 }
 function comparisonTabs(){
   return '<div class="scene-switch" role="group" aria-label="场景切换">'+
@@ -338,7 +344,7 @@ function attachModels(){
     const instance=window.Rujuan3D.mount(el,{
       fallback:!a.model&&a.prototypePreview?base+a.prototypePreview:null,
       context:a.prototype===asset(k).prototype&&k.endsWith('-mini')?sceneContext(base.split('/')[2],page().id):null,
-      settings:looks,
+      settings:looks,saveCast,
       url:base+model,ref:base+a.image,title:title(page())+' · '+(k.endsWith('-mini')?'微缩景观':'全景'),
       version:a.model?'GLB':sampleTitle(a),
       startAt:taskSeek?.key===k?taskSeek.time:null,
@@ -488,7 +494,24 @@ function renderAssets(){
   const p=page();
   const tabs=canCompare()?comparisonTabs():'';
   if(tabs && alternateScene){
-    $('#sheet').innerHTML=tabs+`<iframe class="four-scenes" style="${p.id==='night-road'?'height:clamp(440px,calc(100dvh - 171px),1100px)':''}" title="${sceneVariant().label}" src="/${sceneVariant().key}/index.html"></iframe>`;
+    const variant=sceneVariant();
+    if(variant.key==='river'){
+      const a=asset('riverside-mini');
+      $('#sheet').innerHTML=tabs+'<section class="mesh river-preview"></section>';
+      sceneCleanups.push(window.Rujuan3D.mount($('.river-preview'),{
+        title:variant.label,version:'动作副本 · 待审',url:base+window.Rujuan3D.river.model,ref:base+a.image,
+        previewOnly:true,readonly:true,river:true,riverArt:base+asset('night-eyes-mini').image,notes:()=>[],
+        context:sceneContext('sangetsuki-long',p.id),settings:looks,
+        cues:[[2.1,'惊醒'],[6.2,'推门'],[8.4,'循声'],[11.5,'蹬地'],[12.15,'跃向溪石'],[12.71,'屈膝'],[13.85,'跃上对岸'],[15.8,'撑地'],[20,'爬行入林']]
+      }));
+      return;
+    }
+    if(variant.key==='pool'){
+      $('#sheet').innerHTML=tabs+'<section class="pool-view"></section>';
+      sceneCleanups.push(window.Rujuan3D.mountPool($('.pool-view'),base+asset('night-eyes-mini').prototype,variant.seconds,base+asset('night-eyes-mini').image));
+      return;
+    }
+    $('#sheet').innerHTML=tabs+`<iframe class="four-scenes" style="${['night-road','unsent','eastbound'].includes(variant.key)?'height:clamp(440px,calc(100dvh - 171px),1100px)':''}" title="${variant.label}" src="/${variant.key}/index.html${variant.query||''}"></iframe>`;
     return;
   }
   $('#sheet').innerHTML=tabs+`<section class="asset-heading"><div class="between"><div class="kicker">第 ${pad(at+1)} 页　/　${steps[tab-1]}</div>${tab===3?btn('overview','概念图总览'):''}</div><h1>${esc(title(p))}</h1><p class="body">${esc(p.note)}</p></section>`+
@@ -860,6 +883,8 @@ window.addEventListener('beforeunload',e=>{
   if(dirty||busy||notes.size||document.querySelector('[data-unsaved]')){e.preventDefault();e.returnValue=''}
 });
 async function start(){
+  const eastboundCheck=fetch('/eastbound/index.html').then(r=>r.ok).catch(()=>false);
+  const unsentCheck=fetch('/unsent/index.html').then(r=>r.ok).catch(()=>false);
   books=await (await fetch('/books')).json();
   const id=new URLSearchParams(location.search).get('book')||'sangetsuki-long';
   base='/api/'+(books.find(x=>x.id===id)||books[0]).id+'/';
@@ -894,6 +919,8 @@ async function start(){
   if(['#people','#places'].includes(location.hash)){
     await fetchArchive();tab=location.hash==='#people'?6:7;
   }
+  eastboundAvailable=await eastboundCheck;
+  unsentAvailable=await unsentCheck;
   alternateScene=canCompare() && jump.get('view')===sceneVariant().key && !taskSeek;
   render();
   startSync();
@@ -1040,9 +1067,14 @@ const castList=[
 ];
 const placeNames={road:'商於山路',town:'长安街巷',home:'离家',list:'放榜',office:'初任',return:'归家',study:'灯下书斋',hall:'官署高堂',inn:'汝水客舍',river:'溪潭与叠瀑',moon:'月夜全景'};
 function sceneContext(story,page){
-  if(![longStory,demoStory].includes(story))return {page,place:story+'-'+page};
+  if(![longStory,demoStory].includes(story))return {story,page,place:story+'-'+page};
   const place=({'golden-years':'town',unsent:'study',eastbound:'hall',riverside:'river','night-eyes':'river'})[page]||'road';
-  return {page,place};
+  return {story,page,place};
+}
+async function saveCast(key,value){
+  const result=await request('visual-library',{key,value},'',lookVersion);
+  looks=result.settings;lookVersion=result.version;
+  toast('场景人物已保存');
 }
 function castPiece(key){
   if(!/^(yuan|li|attendant|copyist|family|officer)(-|$)/.test(key))return null;
@@ -1081,7 +1113,7 @@ function renderArchive(){
   $('#rail').innerHTML=`<div class="book"><small>入卷　/　全部书目</small><h2>${name}</h2><div class="facts">${books.length} 个版本　·　${items.length} ${persons?'组人物':'处画面'}</div></div><div class="rail-label">${persons?'人物分组':'场景地点'}</div>${nav}`;
   const selected=items.find(c=>c.index===archiveSelected);
   if(selected)return renderArchiveDetail(selected);
-  $('#sheet').innerHTML=`<div class="between lib-heading"><div><h1>${esc(archiveFilter?placeNames[archiveFilter]||archiveFilter:name)}</h1><small>${persons?'选择人物查看五段动作，同一人物的不同造型共用服饰设置':'按地点统一调整环境，点击画面查看关联页'}</small></div><input type="search" aria-label="搜索${name}" placeholder="${persons?'搜索人物或出场页':'搜索场景、地点或版本'}" value="${esc(archiveQuery)}"></div>
+  $('#sheet').innerHTML=`<div class="between lib-heading"><div><h1>${esc(archiveFilter?placeNames[archiveFilter]||archiveFilter:name)}</h1><small>${persons?'选择人物查看五段动作，打开关联画面可复用造型与动作':'按地点统一调整环境，点击画面查看关联页'}</small></div><input type="search" aria-label="搜索${name}" placeholder="${persons?'搜索人物或出场页':'搜索场景、地点或版本'}" value="${esc(archiveQuery)}"></div>
     <div class="lib-grid ${persons?'people':''}"></div><p class="lib-empty" hidden>没有匹配的结果，试试其他关键词。</p>`;
   const grid=$('.lib-grid'),cards=[],words=[];
   for(const c of items.filter(c=>matches(c,archiveFilter))){
@@ -1093,8 +1125,7 @@ function renderArchive(){
     const tag=active?'已调整':persons?'▷ 5 个动作':c.kind==='pano'?'全景':c.model?'3D':'概念图';
     grid.insertAdjacentHTML('beforeend',btn('lib-open:'+c.index,`<div class="lib-art">${image?`<img src="${esc(image)}" alt="${esc(heading)}">`:''}${tag?`<span>${tag}</span>`:''}</div><div class="lib-caption"><b>${esc(heading)}</b><small>${esc(meta)}</small></div>`,'lib-card'));
     words.push([heading,meta,...(persons?c.scenes.map(s=>s.title):c.places.map(p=>placeNames[p]))].join(' ').toLowerCase());
-    if(persons)cards.push({id:c.id,piece:c.a?c.piece:'',page:c.first.page,img:grid.lastElementChild.querySelector('img'),
-      url:c.a?'/api/'+longStory+'/'+c.a.model:c.first.url+c.first.model,time:c.times[c.first.page],angle:c.id==='crowd'?Math.PI:0});
+    if(persons)cards.push({id:c.id,img:grid.lastElementChild.querySelector('img')});
   }
   const search=$('.lib-heading input');
   search.oninput=()=>{
@@ -1107,7 +1138,7 @@ function renderArchive(){
 }
 const defaultLook={tint:'#326961',strength:0,light:100};
 let shownScene,paintPreview,selectedPlace,poseIndex=0;
-const poseKeys={
+const poseKeys=window.Rujuan3D?.roles?Object.fromEntries(Object.entries(window.Rujuan3D.roles).map(([key,role])=>[key,role[1]])):{
   li:['li-young','li-poet','li-kneel','li-river'],
   yuan:['yuan','yuan-riding','yuan-bow','yuan-youth'],
   attendant:['attendant','copyist'],wife:['family'],child:['family'],officer:['officer']
@@ -1206,7 +1237,7 @@ function renderArchiveDetail(item){
     title:previewTitle,version:'V'+(isolated&&pose?pose.version:current.version||'')+(isolated?' · 单人模型':' · 联动预览'),
     url:isolated&&pose?'/api/'+longStory+'/'+pose.model:current.url+current.model,
     ref:current.image?current.url+current.image:'',readonly:true,notes:()=>[],settings:looks,
-    previewOnly:true,focusActor:person&&!isolated?item.id:null,isolate:isolated?item.id:null,member:poseIndex,
+    previewOnly:true,saveCast,focusActor:person&&!isolated?item.id:null,isolate:isolated?item.id:null,member:poseIndex,
     onPick:person?null:pick,
     context:isolated&&pose?{piece}:sceneContext(current.story,current.page),startAt:person?item.times[current.page]:({home:3,list:15,office:25,return:41,study:24,inn:3,river:15})[place]||0,
     onPaint:fn=>paintPreview=fn

@@ -8,3 +8,5 @@ studio/dist/
 
 studio/web/four-scenes/player.js
 studio/web/night-road/player.js
+studio/web/unsent/player.js
+studio/web/eastbound/player.js

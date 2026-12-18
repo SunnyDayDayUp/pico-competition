@@ -30,3 +30,18 @@ class VisualLibrary(unittest.TestCase):
         self.assertEqual(len(long),13)
         self.assertEqual(sum(bool(s['model']) for s in long),12)
         self.assertTrue(any(s['story']=='sangetsuki-demo' for s in scenes))
+
+    def test_cast_reuse(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            key='cast-sangetsuki-long-golden-years-wife-wife'
+            choice=dict(id='wife',member=0,action='bow',start=41.5)
+            def save(value,base):
+                return lib.save(root,dict(key=key,value=value),server.digest(base),server.digest)
+            saved=save(choice,{})
+            self.assertEqual(lib.read(root),{key:choice})
+            self.assertIsNone(save(None,{}))
+            for bad in [dict(member=1),dict(start=-1),dict(action='bogus'),dict(id='unknown')]:
+                with self.assertRaises(ValueError):
+                    save({**choice,**bad},saved)
+            self.assertEqual(save(None,saved),{})

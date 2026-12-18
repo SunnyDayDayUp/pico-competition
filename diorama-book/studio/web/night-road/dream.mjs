@@ -1,3 +1,4 @@
+import {beyond} from './beyond.mjs'
 import * as T from 'three'
 
 const wash=`
@@ -24,9 +25,14 @@ const sky=`
  night+=vec3(.025,.122,.14)*band*pow(dust,2.7);
  vec2 cell=paperPos.xz*vec2(.051,.023);
  float star=fleck(floor(cell));
- float radius=length(fract(cell)-.5);
+ float radius=length(fract(cell)-.2-.6*vec2(fleck(floor(cell)+5.),fleck(floor(cell)+17.)));
  float shimmer=.72+.28*sin(star*951.+phase*3.);
  night+=vec3(1.,.83,.44)*step(.935,star)*shimmer*(exp(-radius*radius*430.)+.046*exp(-radius*radius*19.));
+ float water=smoothstep(-170.,360.,paperPos.z);
+ float waves=wash(paperPos.xz*vec2(.009,.083)+vec2(sin(phase),cos(phase)));
+ float reflection=exp(-pow(abs(paperPos.x-803.+(waves-.5)*124.)*.013,2.));
+ night=mix(night,vec3(.006,.043,.061)*(.3+waves*waves*4.),water*.82);
+ night+=water*(vec3(.055,.17,.16)+reflection*vec3(1.5,.8,.21))*smoothstep(.61,.85,waves);
  diffuseColor.rgb=night;
 `
 const surface=`
@@ -69,15 +75,22 @@ export function dream(scene,moon,pt){
  }
  const atmosphere=new T.Group()
  scene.add(atmosphere)
+ const banks=beyond(atmosphere,pt,phase),journey={value:1}
  // Volumes of translucent vapour at different book depths. Terrain and actors occlude each layer.
  const clouds=[
   [765,206,43,1200,142,.56],[448,283,71,700,88,.54],[981,311,90,786,103,.53],
   [786,402,69,725,122,.73],[416,414,62,590,88,.47],[1032,503,76,816,153,.67],
   [649,524,45,751,145,.61],[314,569,48,368,95,.46],[836,613,37,671,91,.41],
+  [-39,474,105,605,154,.83],[1604,458,96,644,153,.84],
+  [-105,704,-38,443,173,1.],[1572,722,-38,538,121,.92],
   [432,747,16,509,49,.27],[1193,763,22,507,52,.23]
  ]
+ const veils=[]
+ clouds.push([210,714,325,660,398,.7,.245],[-65,595,126,470,253,.62,.32],
+  [1580,635,223,467,201,.71,.62],[1080,808,148,935,268,.68,.755],
+  [315,852,76,696,175,.56,.7])
  const plane=new T.PlaneGeometry(1,1)
- clouds.forEach(([x,v,y,w,h,opacity],i)=>{
+ clouds.forEach(([x,v,y,w,h,opacity,peak],i)=>{
   const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
    uniforms:{phase,opacity:{value:opacity},index:{value:i*5.73}},
    vertexShader:`varying vec2 pos;void main(){pos=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -97,6 +110,7 @@ export function dream(scene,moon,pt){
   })
   const layer=new T.Mesh(plane,mat)
   layer.position.copy(pt(x,v,y));layer.scale.set(w,h,1);layer.rotation.x=-.72
+  if(peak)veils.push({layer,peak,opacity})
   atmosphere.add(layer)
  })
  // Golden pollen concentrates near the folded rock and grass edges, with a few larger soft motes.
@@ -112,13 +126,14 @@ export function dream(scene,moon,pt){
  const glints=new T.BufferGeometry()
  glints.setAttribute('position',new T.Float32BufferAttribute(dots,3))
  const pollen=new T.Points(glints,new T.ShaderMaterial({
-  uniforms:{phase},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-  vertexShader:`uniform float phase;varying float pulse;
+  uniforms:{phase,journey},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:`uniform float phase,journey;varying float pulse;
    void main(){
     float f=fract(position.x*.157+position.z*.85);
     float a=phase*2.+position.x*.25;
     vec3 p=position+vec3(8.*sin(a),6.*cos(a*1.5),4.*sin(a));
     pulse=(.44+.43*sin(a*1.5))*(.42+.58*f);
+    pulse*=smoothstep(.12,.95,journey);
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     gl_PointSize=3.+13.*f*f*f;
    }`,
@@ -129,6 +144,14 @@ export function dream(scene,moon,pt){
  }))
  atmosphere.add(pollen)
  return {
+  reveal(p){
+   journey.value=p;banks(p)
+   for(const {layer,peak,opacity} of veils){
+    const f=1-T.MathUtils.smootherstep(Math.abs(p-peak),0,.175)
+    layer.visible=f>0
+    layer.material.uniforms.opacity.value=opacity*f
+   }
+  },
   set(time,lamp,visible){
    phase.value=time*Math.PI/11
    if(visible&&lamp)lamp.getWorldPosition(lantern.value)

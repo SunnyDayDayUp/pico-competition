@@ -1,5 +1,5 @@
 // x and v are measured on the open book. All foliage has a folded midrib and a tapered edge.
-export function foreground({V,pt,lifted,quad,tri,color,mix,rand,jitter}){
+export function foreground({V,pt,lifted,quad,tri,color,mix,rand,jitter},sprout){
  const {sin,cos,PI}=Math
  const cold=0x172b43,pearl=0xe1d1c6,warm=0xffdeb8
  function blade(root,reach,rise,drop,width,depth,tint,silk=false){
@@ -54,6 +54,7 @@ export function foreground({V,pt,lifted,quad,tri,color,mix,rand,jitter}){
  for(let row=0;row<6;row++){
   for(let i=0;i<20;i++){
    const x=750+(5-row)*20+i*26+16*jitter(),v=592+row*36+26*jitter()-Math.max(0,x-1040)*.06
+   sprout(x,v)
    const h=(85+Math.min(125,(x-730)*.37))*(.84+.33*rand())*(1-row*.056)
    for(let j=0;j<6;j++){
     const f=.36+rand()*.64
@@ -72,16 +73,19 @@ export function foreground({V,pt,lifted,quad,tri,color,mix,rand,jitter}){
  rows.forEach((row,i)=>row.forEach(([x,y],j)=>{
   const v=Math.max(619+i*52+22*jitter(),y+62)
   const foot=Math.max(750,x-(v-y)*(.19+rand()*.18))
+  sprout(foot,v)
   plume(foot,v,x,y,59+rand()*30,4+rand()*10,.74+.24*rand())
  }))
  for(let i=0;i<37;i++){
   const x=752+i*15+rand()*13,v=793+rand()*31-.00056*(x-912)**2
+  sprout(x,v)
   const h=70+rand()*90
   blade(pt(x,v,-1),84+rand()*118,h*2.12,h*(.94+rand()*.39),5+rand()*9,59*jitter(),i%5===0?0xe4cfca:i%3===0?0x9ca6b9:0x4f6785)
  }
  // Short grasses in the lee of the left outcrops.
  for(let i=0;i<45;i++){
   const x=197+rand()*329,v=701+(x-197)*.35+rand()*26
+  sprout(x,v)
   for(let j=0;j<5;j++){
    const h=12+rand()*35
    blade(pt(x+jitter()*17,v,-1),9+rand()*45,h*2.3,h*1.7,2+rand()*3,12*jitter(),j%3?0x7486a0:0xbaaeb0)

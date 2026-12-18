@@ -1,3 +1,4 @@
+import {veil} from './mist.mjs'
 import * as T from 'three'
 
 // The same slow gust passes through the paper blades and the drifting seed heads.
@@ -8,23 +9,27 @@ const gust=`
           +.12*sin(phase*11.-wave*1.72+p.y*.011);
  }
 `
-export function moonBreeze(scene,reeds,moon,renderer,camera){
- const phase={value:0},strength={value:1}
+export function moonBreeze(scene,reeds,moon,renderer,camera,orbit){
+ const alarm={value:0},phase={value:0},strength={value:1},journey={value:1}
  const mat=reeds.material,bind=mat.onBeforeCompile
  mat.customProgramCacheKey=()=> 'reed-paper-wind-v1'
  mat.onBeforeCompile=shader=>{
   bind(shader)
-  Object.assign(shader.uniforms,{phase,strength})
-  shader.vertexShader='uniform float phase,strength;\n'+gust+shader.vertexShader.replace('paperPos=position;',`
+  Object.assign(shader.uniforms,{phase,strength,alarm})
+  shader.vertexShader='uniform float phase,strength,alarm;\n'+gust+shader.vertexShader.replace('paperPos=position;',`
    paperPos=position;
    float h=max(0.,position.y-2.);
    float w=breeze(position,phase);
    float bend=strength*h*(.026+.00014*h)*w;
-   transformed.x+=bend;
+   vec2 delta=(position.xz-vec2(148.,440.))/vec2(170.,190.);
+   float startle=alarm*exp(-dot(delta,delta))*smoothstep(0.,165.,h);
+   transformed.x+=bend-85.*startle;
+   transformed.y-=53.*startle;
    transformed.z+=.29*bend;
    transformed.y-=bend*(.18+.07*w);
   `)
  }
+ veil(mat,'reeds',journey)
  const geometry=new T.BufferGeometry(),positions=[],seeds=[]
  let seed=713
  const rand=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
@@ -79,12 +84,16 @@ export function moonBreeze(scene,reeds,moon,renderer,camera){
  }))
  glow.position.copy(moon.position)
  glow.frustumCulled=false
+ glow.visible=moon.visible
  scene.add(glow)
  return {
-  set(time){
+  alarm(value){alarm.value=value},
+  reveal(p){journey.value=p},
+  set(time,level=1){
+   strength.value=motes.visible?level:0
    phase.value=time*Math.PI/11
-   pixel.value=renderer.domElement.width*camera.zoom/(camera.right-camera.left)
+   pixel.value=renderer.domElement.height*camera.projectionMatrix.elements[5]/(2*camera.position.distanceTo(orbit.target))
   },
-  enable(on){strength.value=Number(on);motes.visible=glow.visible=on}
+  enable(on){strength.value=Number(on);motes.visible=on;glow.visible=on&&moon.visible}
  }
 }

@@ -14,9 +14,20 @@ def read(root):
 
 def save(root, data, expected, digest):
     key, value = data['key'], data['value']
-    if not re.fullmatch(r'(person|place)-[a-z0-9_-]{1,150}', key):
+    cast = key.startswith('cast-')
+    if cast:
+        counts = dict(li=4,yuan=4,attendant=2,officer=1,wife=1,child=1,crowd=4,clerks=2)
+        if not re.fullmatch(r'cast-[a-z0-9_-]{1,200}',key):
+            raise ValueError('无效的场景人物')
+        if value is not None and not (isinstance(value,dict) and set(value)=={'id','member','action','start'}
+                and isinstance(value['id'],str) and value['id'] in counts
+                and type(value['member']) is int and 0<=value['member']<counts[value['id']]
+                and value['action'] in ('stand','walk','bow','ride','sit','kneel')
+                and type(value['start']) in (float,int) and 0<=value['start']<=86400):
+            raise ValueError('人物动作参数不正确')
+    elif not re.fullmatch(r'(person|place)-[a-z0-9_-]{1,150}', key):
         raise ValueError('无效的关联项')
-    if not (isinstance(value, dict) and set(value)=={'tint','strength','light'}
+    elif not (isinstance(value, dict) and set(value)=={'tint','strength','light'}
             and isinstance(value['tint'],str) and re.fullmatch('#[0-9a-fA-F]{6}',value['tint'])
             and type(value['strength']) is int and 0<=value['strength']<=100
             and type(value['light']) is int and 50<=value['light']<=160):
@@ -30,7 +41,7 @@ def save(root, data, expected, digest):
         current = read(root)
         if expected != digest(current):
             return None
-        if value['strength'] or value['light']!=100:
+        if (value is not None if cast else value['strength'] or value['light']!=100):
             current[key] = value
         else:
             current.pop(key,None)

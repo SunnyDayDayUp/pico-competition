@@ -1,6 +1,6 @@
-import {wifePortrait} from './motion.mjs';
+import {roles,createCharacter} from './cast.mjs';
 import * as T from 'three';
-import {binding,actor} from './bindings.mjs';
+import {binding} from './bindings.mjs';
 
 // GLBs share paper materials. Only duplicate a material on a targeted mesh.
 // Multiply the original ink by a transparent wash, retaining its texture.
@@ -25,7 +25,7 @@ export function paint(mesh,context,settings){
 
 // One transient renderer for the whole grid. Render from the actual GLB, including
 // supporting roles that do not have a standalone collection asset.
-export function portraits(cards,settings,Loader,release){
+export function portraits(cards,settings){
   let gone=false;
   async function run(){
     const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
@@ -34,43 +34,25 @@ export function portraits(cards,settings,Loader,release){
     scene.add(new T.HemisphereLight(0xfff8ec,0xcac8cf,1.75));
     const key=new T.DirectionalLight(0xffead0,2.5);
     key.position.set(-1,2,2);scene.add(key);
-    const loader=new Loader();
     try{
-      for(const url of new Set(cards.map(c=>c.url))){
+      for(const c of cards){
         if(gone)break;
-        const glb=await loader.loadAsync(url);
-        const model=glb.scene;
+        const count=roles[c.id][2]||1,group=[];
         try{
-          if(gone)break;
-          scene.add(model);
-          const mixer=new T.AnimationMixer(model);
-          if(glb.animations.length)mixer.clipAction(glb.animations[0]).play();
-          for(const c of cards.filter(c=>c.url===url)){
-            mixer.setTime(c.time);model.updateMatrixWorld(true);
-            const bounds=new T.Box3();
-            model.traverse(o=>{
-              if(o.isLight)o.visible=false;
-              if(!o.isMesh)return;
-              o.visible=actor(o,c.page,c.piece)===c.id;
-              if(o.visible){paint(o,c,settings);bounds.expandByObject(o)}
-            });
-            if(bounds.isEmpty())continue;
-            if(c.id==='wife'&&c.piece==='family'){
-              const parts=[];model.traverse(o=>{if(o.isMesh&&o.visible)parts.push(o)});
-              const dressed=await wifePortrait(parts,settings);
-              model.visible=false;scene.add(dressed);
-              camera.position.set(.87,1.31,4.18);camera.lookAt(0,.99,0);renderer.render(scene,camera);
-              c.img.src=renderer.domElement.toDataURL();
-              scene.remove(dressed);model.visible=true;
-              dressed.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}});
-              continue;
-            }
-            const center=bounds.getCenter(new T.Vector3()),radius=bounds.getSize(new T.Vector3()).length()*.5;
-            camera.position.set(Math.sin(c.angle||0),.24,Math.cos(c.angle||0)).normalize().multiplyScalar(radius*3.85).add(center);
-            camera.lookAt(center);renderer.render(scene,camera);
-            c.img.src=renderer.domElement.toDataURL();
+          for(let member=0;member<count;member++){
+            const rig=await createCharacter({id:c.id,member,settings});
+            group.push(rig);
+            if(gone)return;
+            rig.root.position.x=(member-(count-1)/2)*.93;
+            rig.root.rotation.y=.19;
+            scene.add(rig.root);
           }
-        }finally{scene.remove(model);release(model)}
+          const scale=c.id==='child'?.84:group[0].root.scale.y,dist=Math.max(4.32*scale,count*1.36);
+          camera.position.set(.64*scale,1.28*scale,dist);camera.lookAt(0,.99*scale-(c.id==='child'?.28:0),0);
+          renderer.render(scene,camera);
+          c.img.src=renderer.domElement.toDataURL();
+        }catch(e){console.warn('人物预览',c.id,e)}
+        finally{group.forEach(r=>r.dispose())}
       }
     }finally{renderer.dispose();renderer.forceContextLoss()}
   }

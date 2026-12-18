@@ -1,0 +1,31 @@
+{
+  "pageId": "unsent",
+  "label": "请指正 · 青瓦灯影",
+  "seconds": 34,
+  "source": "cf7506aacb706f4853fb81502fa87efb78676f5012f88ee259830d13dfc66f80.glb",
+  "architecture": "four-scenes/chang-an.glb · 官署与归家 · 由 architecture.py 提取",
+  "build": "npm run build:unsent",
+  "preview": "/?scene=unsent&view=unsent",
+  "coordinates": "米，Y 向上，正面 +Z，原书及人物节点不变",
+  "beats": {
+    "4": "争辩",
+    "5.1": "两位官员错开摇头",
+    "8.67": "官帽离头",
+    "9.15": "辞官",
+    "9.42": "乌纱帽落入匣中",
+    "9.6": "离开官署",
+    "9.91": "匣盖合拢",
+    "11.5": "官员退场完毕",
+    "12.2": "过场",
+    "15": "落座",
+    "19.5": "诗稿滑落",
+    "27": "请指正",
+    "29.7": "折信",
+    "34": "灰蓝收尾"
+  },
+  "runtime": "灯光、字幕、信纸和落花由 preview.mjs 驱动，未配音",
+  "garden": "garden.mjs · 书外松石、花树、庭灯、曲栏、后苑、重檐和远岫。薄雾及灯晕由 atmosphere.mjs 驱动。",
+  "crossing": "第四页 cast.glb 的李徵步履副本，沿第五页书脊前方行走，模型内烘焙 30 fps。预览补充官员淡出和近看跟随。",
+  "leftPetals": "官署左侧杏枝，courtyard-petals.mjs 驱动，跟随剧情时间飘落并积在书页上。",
+  "hat": "resignation.py 复用第四页官帽，跟随李徵头部，离头后沿弧线落入匣中。官帽及匣盖动作写入 GLB。"
+}

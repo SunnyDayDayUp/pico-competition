@@ -1,3 +1,7 @@
+import {earth} from './river-soil.mjs';
+import {moonlight} from './river-dream.mjs';
+import {riverBank} from './river-bank.mjs';
+import {roles,actions,createCharacter,sceneCast} from './cast.mjs';
 import {viewTools} from './view-tools.mjs';
 import {motionPlayer} from './motion.mjs';
 import {mountWater} from './waters/preview.mjs';
@@ -64,6 +68,12 @@ function mount(el,opts){
   }
   if(opts.standalone){q('[data-op=compare]').textContent='对照设定';ref.alt='美术设定'}
   const bar=q('.motion-bar'),seek=q('input[type=range]'),clock=q('output'),play=q('[data-op=play]');
+  let rate=1,bank;
+  if(opts.river){
+    const tool=q('.mesh-tools .spacer');
+    tool.insertAdjacentHTML('beforebegin','<button data-view="inn">客舍近景</button><button data-view="track">跟随李徵</button><button data-op="slow" aria-pressed="false">0.4× 慢放</button>');
+    view.insertAdjacentHTML('beforeend','<div class="river-voice"></div>');
+  }
   const special={
     'old-friend-mini':['草间视角',[.041,.078,.088],[-.0785,.055,.0675]],
     'dictation-mini':['卷面近景',[-.105,.113,.143],[-.103,.042,.09]],
@@ -128,9 +138,10 @@ function mount(el,opts){
   base.rotation.x=-Math.PI/2;base.receiveShadow=true;scene.add(base);
   const pin=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({color:0xff7842,depthTest:false}));
   pin.visible=false;pin.renderOrder=100;scene.add(pin);
-  let player,action,duration=0,elapsed=0,raf=0,model,meshes=[],gone=false,currentView="default",center=new T.Vector3(),start,soloed=false,mark=null,mixer,playing=false,last=0;
+  let cast,player,action,duration=0,elapsed=0,raf=0,model,meshes=[],gone=false,currentView="default",center=new T.Vector3(),start,soloed=false,mark=null,mixer,playing=false,last=0;
   const render=()=>{if(!gone){
     if(pin.visible)pin.scale.setScalar(camera.position.distanceTo(pin.position)*.006);
+    cast?.sync(elapsed);
     renderer.render(scene,camera)
   }};
   function resize(){
@@ -146,6 +157,12 @@ function mount(el,opts){
     if(!model)return;
     currentView=which;
     if(player?.view(which))return;
+    if(opts.river&&which==='inn'){
+      controls.target.set(-.149,.078,.022);
+      camera.position.set(-.12,.127,.276);
+      controls.update();render();return;
+    }
+    if(which==='track'){trackRiver();render();return}
     if(special&&which==='special'){
       camera.position.fromArray(special[1]);controls.target.fromArray(special[2]);
       controls.update();render();return;
@@ -170,7 +187,11 @@ function mount(el,opts){
     const group=detail?meshes.filter(o=>{
       const n=parseInt(o.name,10);
       return n>=20&&(n<=(which==='rider'?28:33)||n===36);
-    }):meshes;
+    }):bank?[...meshes]:meshes;
+    if(bank){
+      bank.group.updateMatrixWorld(true);
+      bank.group.traverse(o=>{if(o.isMesh&&/^(古木|书外 · 叠石|书外 · 悬泉)/.test(o.name))group.push(o)});
+    }
     frame(camera,controls.target,center,group,detail?'default':which);
     if(opts.farewellMotion&&!detail&&!soloed)camera.position.lerp(controls.target,-.135);
     controls.update();render();
@@ -178,7 +199,10 @@ function mount(el,opts){
   controls.addEventListener('start',()=>{currentView=null});
   controls.addEventListener('change',render);
   function updateSelection(){
-    meshes.forEach((o,i)=>o.visible=!soloed||i===Number(select.value));
+    meshes.forEach((o,i)=>{
+      const oldStream=opts.river&&/^(66|67|68|69|70|89)/.test(o.name);
+      o.visible=!oldStream&&(!soloed||i===Number(select.value));
+    });
     solo.disabled=select.value==='';
     solo.textContent=soloed?'显示全部':'单独查看';
     pin.visible=!!mark&&(!mixer||Math.abs(elapsed-mark.time)<.025);
@@ -186,7 +210,7 @@ function mount(el,opts){
     q('.where').textContent=mark?displayName(mark.part)+'　·　'+mark.position.map(x=>(100*x).toFixed(1)).join(' / ')+' cm':'单击物件表面添加标记';
     if(mark&&mixer)q('.where').textContent+=' · '+mark.time.toFixed(1)+' 秒';
     if(mark)pin.position.fromArray(mark.position);
-    base.visible=!soloed&&!opts.isolate;
+    base.visible=!opts.river&&!soloed&&!opts.isolate;
     renderer.shadowMap.needsUpdate=true;render();
   }
   let picked='';
@@ -240,10 +264,29 @@ function mount(el,opts){
     playing=false;cancelAnimationFrame(raf);
     play.textContent=elapsed>=duration?'重播':'播放动画';
   }
+  function trackRiver(){
+    const root=model.getObjectByName('RiverLi');
+    if(!root)return;
+    const target=root.position.clone();
+    target.y+=.029;
+    target.x+=.009;
+    camera.position.copy(target).add(new T.Vector3(.045,.036,.184));
+    controls.target.copy(target);controls.update();
+  }
   function showTime(at){
     elapsed=Math.max(0,Math.min(at,duration));
     action.paused=false;
     mixer.setTime(elapsed);
+    if(opts.river){
+      if(bank)bank.time.value=elapsed;
+      if(currentView==='inn'&&elapsed>10.75)preset('default');
+      if(currentView==='track')trackRiver();
+      q('.river-voice').textContent=[
+        [0,'夜宿汝水边。'],[.82,'「李徵。」'],
+        [2.55,'我应了一声，开门去看。'],[7.3,'门外没人。'],[9.3,'「李徵。」'],
+        [10.75,'我追了出去。'],[11.8,''],[14.6,'那声音总在前面，'],[18,'离我就差几步。'],[22.7,'']
+      ].findLast(([s])=>elapsed>=s)[1];
+    }
     model.updateMatrixWorld(true);
     if(currentView==='listeners'&&elapsed>=39)preset('default');
     seek.value=elapsed;
@@ -255,7 +298,7 @@ function mount(el,opts){
   }
   function animate(now){
     if(!playing||gone)return;
-    showTime(elapsed+Math.max(0,Math.min(.16,(now-last)*.001)));last=now;
+    showTime(elapsed+rate*Math.max(0,Math.min(.16,(now-last)*.001)));last=now;
     if(elapsed>=duration)pause();else raf=requestAnimationFrame(animate);
   }
   function begin(restart){
@@ -272,12 +315,16 @@ function mount(el,opts){
     if(['reset','clear'].includes(b.dataset.op)&&!allowPick(null))return;
     if(b.dataset.time){
       pause();mark=null;selectPart(null);showTime(Number(b.dataset.time));
+      if(opts.river)return;
       preset(opts.farewellMotion&&elapsed<39?'listeners':currentView==='special'?'special':'default');return;
     }
     if(b.dataset.view==='listeners'&&elapsed>=39){pause();showTime(6)}
     if(['rider','listeners'].includes(b.dataset.view)&&soloed){soloed=false;updateSelection()}
     if(b.dataset.view)preset(b.dataset.view);
     switch(b.dataset.op){
+      case 'slow':
+        rate=rate===1 ? .4 : 1;b.setAttribute('aria-pressed',String(rate!==1));
+        b.textContent=rate===1?'0.4× 慢放':'恢复原速';break;
       case 'in':case 'out':{
         currentView=null;
         const distance=camera.position.distanceTo(controls.target)*(b.dataset.op==='in'?.75:1/.75);
@@ -312,6 +359,20 @@ function mount(el,opts){
     model=glb.scene;
     if(gone){release(model);return}
     scene.add(model);
+    if(opts.river){
+      canvas.ondblclick=()=>preset('default');
+      bank=riverBank(scene,opts.riverArt,render);
+      moonlight(scene,model);
+      earth(model);
+      // Frame the crescent in the opening above the falls.
+      const crescent=model.children.find(o=>o.name.startsWith('12'));
+      if(crescent)crescent.position.x-=.166;
+      const wick=new T.PointLight(0xffb35d,.011,.162);
+      wick.position.set(-.2118,.069,.0594);scene.add(wick);
+      const moon=new T.PointLight(0xc9dfff,.0021,.116);
+      moon.position.set(-.154,.102,.006);scene.add(moon);
+      q('.usage small').textContent='拖动旋转 · 滚轮缩放 · 右键平移 · 双击复位';
+    }
     if(opts.isolate&&glb.animations.length){
       const still=new T.AnimationMixer(model);
       still.clipAction(glb.animations[0]).play();still.setTime(opts.startAt||0);
@@ -366,15 +427,21 @@ function mount(el,opts){
     camera.near=span*.001;camera.far=span*24;camera.updateProjectionMatrix();
     q('.stats').textContent=meshes.length+' 个部件 · '+Math.round(count).toLocaleString()+' 个三角面';
     status.hidden=true;updateSelection();preset('default');
+    if(!opts.isolate&&opts.context?.story&&opts.saveCast){
+      cast=sceneCast({el,opts:{...opts,pauseCast:pause},meshes,time:()=>elapsed,refresh:()=>{renderer.shadowMap.needsUpdate=true;render()},
+        focus:id=>{opts.focusActor=id;preset('actor')}});
+    }
     if(opts.isolate)player=motionPlayer({el,opts,scene,model,meshes,camera,controls,render,base,key,restore:()=>preset('default')});
     if(mixer&&opts.startAt!=null){pause();showTime(opts.startAt)}
     else if(mixer&&(opts.cues||opts.reunionMotion||opts.farewellMotion)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)begin(false);
   }
   opts.onPaint?.(settings=>{
-    opts.settings=settings;player?.paint(settings);
+    opts.settings=settings;player?.paint(settings);cast?.paint(settings);
     meshes.forEach(o=>paint(o,opts.context,settings));render();
   });
   load().catch(e=>{failed('模型载入失败 · '+e.message);console.error(e)});
-  return ()=>{gone=true;player?.dispose();pause();mixer?.stopAllAction();obs.disconnect();controls.dispose();release(scene);key.shadow.dispose();renderer.dispose()};
+  return ()=>{gone=true;bank?.dispose();cast?.dispose();player?.dispose();pause();mixer?.stopAllAction();obs.disconnect();controls.dispose();release(scene);key.shadow.dispose();renderer.dispose()};
 }
-window.Rujuan3D={mountWater,mount,portraits:(cards,settings)=>portraits(cards,settings,GLTFLoader,release)};
+import {mountPool} from "./pool.mjs";
+import river from '../riverside/variant.json';
+window.Rujuan3D={river,mountPool,roles,actions,createCharacter,mountWater,mount,portraits};

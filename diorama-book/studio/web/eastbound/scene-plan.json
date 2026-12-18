@@ -1,0 +1,19 @@
+{
+  "pageId": "eastbound",
+  "title": "再度东下 · 寒汀石阶",
+  "version": "1.0",
+  "source": "../../../stories/sangetsuki-long/media/e35f2420e015d012fb10ee2236f8b91c87f1c7b62566212142a310cec096a803.glb",
+  "model": "eastbound.glb",
+  "original": "/?scene=eastbound",
+  "preview": "/?scene=eastbound&view=eastbound",
+  "standalone": "/eastbound/index.html",
+  "treeAsset": "apricot-tree V0.1 · 场景副本，堂前曲干疏花，岩隙花枝，黄花配色，折面花瓣与叶片",
+  "seed": 622,
+  "durationSeconds": 32,
+  "beatSeconds": {"候命": 3, "展卷": 14.8, "下阶": 21, "递卷": 25.8, "接文": 28.7, "低头": 31.8},
+  "story": "旧日同年在堂上展卷，沿石阶而下，向李徵递出文书。李徵在行箱旁双手接过，低下头。",
+  "architectureOriginsMeters": {"高堂": [-0.1235, 0.076, -0.055], "驿亭": [0.291, 0.017, -0.112]},
+  "scenery": ["青瓦斗拱", "石础檐灯", "资产库杏花树 · 黄花版", "曲干老松", "芦花", "折纸阔叶", "石拱桥", "溪岸", "雪石与层岩", "远岫", "七雁振翅远飞"],
+  "previewEffects": ["水面倒影", "冷灰山雾", "瓦面枝石积雪", "风吹细雪", "渐暗天光", "灰蓝木纹桌面", "灯光", "同步字幕"],
+  "audio": false
+}

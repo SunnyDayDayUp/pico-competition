@@ -68,16 +68,21 @@ export function passGeometry({V,pt,quad,tri,mix,color,rand,jitter},line,C){
  return {at,width,edge,hillside,length:route.getLength()}
 }
 
+export const bookView={distance:5400,pitch:.44,y:8}
 // Measure the road along its projected centre line in the book's default view.
 // Use the same distance clock for both travellers, including the final bend.
 export function travelClock(at,ends,duration=22){
  const count=4320,dist=new Float64Array(count+1)
- const pitch=.44,up=Math.sqrt(1-pitch*pitch)
- let prev=at(0)
+ const {pitch,distance,y}=bookView,up=Math.sqrt(1-pitch*pitch)
+ function project(p){
+  const scale=distance/(distance-up*p.z-pitch*(p.y-y))
+  return [scale*p.x,scale*(pitch*p.z-up*(p.y-y))]
+ }
+ let [px,py]=project(at(0))
  for(let i=1;i<=count;i++){
-  const p=at(i/count)
-  dist[i]=dist[i-1]+Math.hypot(p.x-prev.x,pitch*(p.z-prev.z)-up*(p.y-prev.y))
-  prev=p
+  const [x,y]=project(at(i/count))
+  dist[i]=dist[i-1]+Math.hypot(x-px,y-py)
+  px=x;py=y
  }
  const station=u=>{
   const i=Math.min(count-1,Math.floor(u*count))

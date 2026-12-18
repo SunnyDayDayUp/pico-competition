@@ -371,6 +371,20 @@ class Handler(BaseHTTPRequestHandler):
                 name, typ = web[path]
                 return self.send((WEB / name).read_bytes(), typ)
             # Independent read-only players, with explicit asset allowlists.
+            if path.startswith('/eastbound/'):
+                name = path[len('/eastbound/'):]
+                types = {'index.html':'text/html; charset=utf-8', 'player.js':'text/javascript',
+                         'eastbound.glb':'model/gltf-binary'}
+                if name not in types:
+                    return self.send({}, code=404)
+                return self.send((WEB / 'eastbound' / name).read_bytes(), types[name], embedded=name == 'index.html')
+            if path.startswith('/unsent/'):
+                name = path[len('/unsent/'):]
+                types = {'index.html':'text/html; charset=utf-8', 'player.js':'text/javascript',
+                         'fine_grained_wood.jpg':'image/jpeg', 'unsent.glb':'model/gltf-binary'}
+                if name not in types:
+                    return self.send({}, code=404)
+                return self.send((WEB / 'unsent' / name).read_bytes(), types[name], embedded=name == 'index.html')
             if path.startswith('/night-road/'):
                 name = path[len('/night-road/'):]
                 types = {'index.html':'text/html; charset=utf-8', 'player.js':'text/javascript',

@@ -424,3 +424,28 @@ body:has(#linked-preview.expanded){overflow:hidden}
 .camera-tools button{background:#251911dc;color:#fff9ed;border:1px solid #ffffff42;backdrop-filter:blur(8px);padding:5px 9px;min-height:32px;border-radius:7px;font:14px/1.45 system-ui;white-space:nowrap;cursor:pointer}
 .camera-tools button:hover,.camera-tools button:focus-visible{background:#85613f}
 .mesh .surface:has(canvas[hidden]) .camera-tools{display:none}
+.scene-cast .cast-buttons select{flex:1 1 112px;min-width:0;width:auto;font-size:14px;padding:6px 10px;background-color:#fffdf8;border:1px solid #d9dfd6;border-radius:7px;color:var(--pine)}
+.scene-cast select[hidden]{display:none}
+
+.pool-view{padding:12px;overflow:hidden;width:min(100%,max(510px,calc(150dvh - 460px)));margin-inline:auto}
+.pool-view .pool-stage{position:relative;width:100%;aspect-ratio:1.5;overflow:hidden;border-radius:8px;background:#241b19;color:#ffefda;display:grid;place-items:center}
+.pool-stage canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+.pool-stage canvas:active{cursor:grabbing}
+.pool-view .pool-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pool-tools h2{margin:0 auto 0 0;font:600 19px var(--serif)}
+.pool-tools button[aria-pressed=true]{background:#e2ede8;color:#174f47;border-color:#a4c0b7}
+.pool-view .pool-bar{display:flex;gap:10px;align-items:center;margin-top:10px;font-variant-numeric:tabular-nums}
+.pool-bar input{min-width:45px;flex:1;accent-color:#1b554d}
+.pool-bar output{min-width:86px;text-align:right;font-size:13px}
+.pool-view .pool-stage{background:radial-gradient(ellipse at 50% 30%,#173644 0%,#102432 39%,#091621 69%,#050c13 100%)}
+.pool-view .pool-bar:has([data-angle]){position:absolute;top:10px;left:10px;gap:4px;margin:0}
+.pool-view [data-angle]{font-size:13px;color:#fff6e9;background:#251911ba;border-color:#ffffff42;padding:4px 8px}
+.pool-view [data-angle]:hover,.pool-view [data-angle]:focus-visible{background:#85613f;color:#fff}
+.pool-cues{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.pool-cues button{background:#f4f0e7;color:#614e35;font-size:13px;padding:4px 10px}
+.pool-cues button:hover{background:#e6dfd1}
+
+.river-preview .surface{background:radial-gradient(ellipse at 62% 54%,#867967,#343b4b 54%,#131b2a);height:clamp(365px,54vh,730px)}
+.river-preview .river-voice{position:absolute;bottom:46px;left:0;width:100%;padding:5px;text-align:center;pointer-events:none;font:17px/1.5 'Songti SC',serif;color:#fff2d7;text-shadow:0 1px 4px #101523;background:linear-gradient(90deg,transparent,#10152399,transparent)}
+.river-preview .river-voice:empty,.river-preview .parts,.river-preview .mesh-notes{display:none}
+.river-preview .mesh-tools button[aria-pressed=true]{background:#17534b;color:white}

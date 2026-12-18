@@ -5,7 +5,9 @@
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
-    "build": "esbuild desktop/viewer.js --bundle --format=iife --target=chrome120 --outfile=web/viewer.bundle.js --minify --legal-comments=eof && npm run build:four-scenes && npm run build:night-road",
+    "build": "esbuild desktop/viewer.js --bundle --format=iife --target=chrome120 --outfile=web/viewer.bundle.js --minify --legal-comments=eof && npm run build:four-scenes && npm run build:night-road && npm run build:unsent && npm run build:eastbound",
+    "build:eastbound": "sh web/eastbound/build.sh",
+    "build:unsent": "sh web/unsent/build.sh",
     "build:night-road": "esbuild web/night-road/preview.mjs --bundle --target=chrome120 --outfile=web/night-road/player.js --minify --legal-comments=eof",
     "build:four-scenes": "esbuild web/four-scenes/preview.mjs --bundle --target=chrome120 --outfile=web/four-scenes/player.js --minify --legal-comments=eof",
     "start": "npm run build && electron ."

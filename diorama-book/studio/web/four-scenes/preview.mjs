@@ -1,3 +1,4 @@
+import {fourPerformers} from './performers.mjs';
 import {narrative} from './sequence.mjs';
 import {trail} from './walk.mjs';
 import {chapters} from './sequence.mjs';
@@ -22,11 +23,12 @@ const update=atmosphere(scene,unit,dream);
 let elapsed=0,last=0,fold,storyTime=null,held=false;
 const play=$('#story'),foot=$('#foot'),hint=foot.textContent;
 const stops=[0,6.8,14.6,22.8,29.25],titles=['提箱离家','同榜中第','初任江南尉','归家递帽','四景全展'];
-let stage,storyClock=Infinity,follow=false,routeView,walking=false,travel=0;
+let libraryCast,stage,storyClock=Infinity,follow=false,routeView,walking=false,travel=0;
 const seek=$('#seek'),captions=$('#captions');
 function renderStory(t){
  travel=Math.min(44,t);
  const state=routeView.step(travel);
+ libraryCast?.sync(travel);
  storyClock=stage(travel);renderer.shadowMap.needsUpdate=true;
  if(follow){
    const k=T.MathUtils.smootherstep(travel,0,1.4);
@@ -52,7 +54,7 @@ seek.oninput=()=>{
 function routeMode(on){
  if(!routeView)return;
  routeView.root.visible=on;
- if(!on){stage(Infinity);storyClock=Infinity;captions.hidden=true;seek.value=0;$('#time').textContent='0 / 44 秒';walking=false;held=false;travel=0;routeView.step(0);$('#walk').textContent='▶ 播放剧情';indicate()}
+ if(!on){stage(Infinity);storyClock=Infinity;captions.hidden=true;seek.value=0;$('#time').textContent='0 / 44 秒';walking=false;held=false;travel=0;routeView.step(0);libraryCast?.sync(0);$('#walk').textContent='▶ 播放剧情';indicate()}
  draw()
 }
 $('#walk').onclick=()=>{
@@ -221,7 +223,9 @@ async function init(){
  const desk=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0x3d2016,roughness:.91}));
  desk.rotation.x=-Math.PI/2;desk.position.y=-.0302;desk.receiveShadow=true;paper(desk.material,true);
  scene.add(desk,glb.scene);glb.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;applyPulp(o.material)}});
- const li=await new GLTFLoader().loadAsync('cast.glb');routeView=trail(scene,unit,li,glb.scene);$('#walk').disabled=false;
+ const li=await new GLTFLoader().loadAsync('cast.glb');routeView=trail(scene,unit,li,glb.scene);
+ libraryCast=await fourPerformers(routeView.root);
+ $('#walk').disabled=false;
  stage=narrative(glb.scene);seek.disabled=false;
  fold=chapters(glb.scene);routeView.step(0);play.disabled=false;renderer.shadowMap.needsUpdate=true;draw();$('#status').hidden=true;requestAnimationFrame(tick)
  const at=new URLSearchParams(location.search).get('t');

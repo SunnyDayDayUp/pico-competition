@@ -1,3 +1,4 @@
+import {childCoat} from './child.mjs';
 import {dress} from './wife.mjs';
 import * as T from 'three';
 const V=()=>new T.Vector3(),C=hex=>new T.Color(hex);
@@ -35,7 +36,7 @@ export function wardrobe(root,meshes,id,member){
  const baseMaterial=source.userData.inkBase||source.material;
  const paper=baseMaterial.clone();paper.side=T.DoubleSide;paper.flatShading=true;
  const colorAt=t=>C(0).fromBufferAttribute(attr.color,g.index.getX(3*t));
- const wife=id==="wife";
+ const wife=id==="wife",child=id==="child";
  if(wife){
   // Tiny ochre rosettes printed in fabric space, under the original paper fibres.
   paper.customProgramCacheKey=()=> 'wife-pigment-1';
@@ -55,7 +56,7 @@ export function wardrobe(root,meshes,id,member){
    `);
   };
  }
- const main=wife?C(0xb9513d):colorAt(start),blue=C(0x2e4467),sand=C(0xdfcfa9),gold=C(0xd2a369);
+ const main=child?C(0x91a695):wife?C(0xb9513d):colorAt(start),blue=C(0x2e4467),sand=C(0xdfcfa9),gold=C(0xd2a369);
  const scholar=part===53,official=part===23||part===50,night=part===73,scribe=part===29;
  const robe=new T.Group();root.add(robe);
  function surface(points,colors,uv,index){
@@ -77,7 +78,7 @@ export function wardrobe(root,meshes,id,member){
   }
  }
  const upper=surface(xyz,rgb,uv),rest=upper.attributes.position.array.slice();
- if(wife)upper.setDrawRange(0,0);
+ if(wife||child)upper.setDrawRange(0,0);
  // A continuous paper sheet, with individual UVs at seams and ink shades per facet.
  function sheet(rows,cols,color,run,rise,closed=true){
   const indices=[],colors=[],uv=[],positions=[],links=[];
@@ -100,7 +101,7 @@ export function wardrobe(root,meshes,id,member){
  const count=wife?28:official?(member===0?30:member===2?24:16):n;
  const pleat=night?.12:scribe?.2:official?.19:.17;
  const sleeves=[];
- const trousers=night?[0,1].map(()=>sheet(9,10,(r,k)=>C(0x7186a4).multiplyScalar(1+.09*Math.cos(k)),.18,.25)):null;
+ const trousers=child||night?[0,1].map(()=>sheet(9,10,(r,k)=>C(child?(r>=7?0x545052:r===6?0x93856f:0xe8dabe):0x7186a4).multiplyScalar(1+.09*Math.cos(k)),.18,.25)):null;
  // Recover the two original bare feet from the river GLB in heel-to-toe space.
  const feet=night?meshes.filter(m=>parseInt(m.name)===78).map(src=>{
   const geo=src.geometry.clone(),index=geo.index,pts=geo.attributes.position;
@@ -135,7 +136,7 @@ export function wardrobe(root,meshes,id,member){
   const nodes=[],shades=[],uvs=[],triangles=[];
   const ringCount=rows.length+2;
   for(let r=0;r<ringCount;r++)for(let k=0;k<around;k++){
-   const base=r>=rows.length?C(0x231e25):wife?C(r===11?0xebb170:0xd88746):r===rows.length?C(0x16222c):r===11||r===12?(night?C(0x617694):scribe?gold:sand):r>=10&&official?C(0x657d99):scribe?(member&&r>=7?C(0x657d99):blue):main;
+   const base=r>=rows.length?C(0x231e25):child?C(r===13?0xb43b2c:r===12?(k%2?0x344541:0x576560):0x91a695):wife?C(r===11?0xebb170:0xd88746):r===rows.length?C(0x16222c):r===11||r===12?(night?C(0x617694):scribe?gold:sand):r>=10&&official?C(0x657d99):scribe?(member&&r>=7?C(0x657d99):blue):main;
    const color=base.clone().multiplyScalar([1,.84,1.07,.8,1.14,.92][k%6]);
    nodes.push(V());shades.push(color.r,color.g,color.b);uvs.push(.086*Math.sin(k*2*Math.PI/around),r*.021+.035*Math.cos(k*2*Math.PI/around));
    const a=r*around+k,b=r*around+(k+1)%around;
@@ -151,12 +152,13 @@ export function wardrobe(root,meshes,id,member){
   geometry.name='closed-sleeve-'+side;
   sleeves.push({nodes,geometry});
  }
- const finery=wife?dress(robe,paper):null;
+ const finery=child?childCoat(robe):wife?dress(robe,paper):null;
  function bind(data){
   clip=data;ride=clip.segment===2;arm=data.tags.indexOf(9);skirt=data.tags.indexOf(11);
   [...panels,...facings].forEach(p=>p.dispose());
-  facings=Array.from({length:ride?2:1},()=>sheet(2,ride?32:clip.segment===4?64:count,()=>wife?main:colorAt(belt),.37,.03,!ride));
+  facings=Array.from({length:ride?2:1},()=>sheet(2,ride?32:clip.segment===4?64:count,()=>child?C(0x596168):wife?main:colorAt(belt),.37,.03,!ride));
   panels=Array.from({length:ride?2:1},()=>sheet(35,ride?32:clip.segment===4?64:count,(r,k)=>{
+   if(child&&r>=32)return C(r===33?0xb43b2c:k%2?0x354845:0x566661);
    const pigment=part===23&&member===0?C(0x405579):main;
    return pigment.clone().multiplyScalar(1+.053*Math.sin(k*13+3*(r>>3)));
   },ride?.34:.65,.36,!ride));
@@ -207,7 +209,7 @@ export function wardrobe(root,meshes,id,member){
     const x=V().crossVectors(normal,dir).normalize();
     const ankle=heel.clone().lerp(toe,.26).addScaledVector(normal,.018);
     const mid=heel.clone().lerp(toe,.45).addScaledVector(normal,.015);
-    feet[side].matrix.makeBasis(x,normal,dir).setPosition(mid);feet[side].matrixWorldNeedsUpdate=true;
+    if(!child){feet[side].matrix.makeBasis(x,normal,dir).setPosition(mid);feet[side].matrixWorldNeedsUpdate=true}
     const shank=knee.clone().sub(ankle).normalize();
     const cross=V().crossVectors(shank,x).normalize(),lateralAxis=V().crossVectors(cross,shank);
     for(let j=0;j<9;j++)for(let k=0;k<10;k++){
@@ -218,8 +220,8 @@ export function wardrobe(root,meshes,id,member){
      if(j>4){
       const f=(j-4)/4;
       point.copy(knee).lerp(ankle,f);
-      point.addScaledVector(lateralAxis,Math.sin(angle)*(.061-.014*f));
-      point.addScaledVector(cross,-Math.cos(angle)*(.061-.014*f));
+      point.addScaledVector(lateralAxis,Math.sin(angle)*(child?.093-.025*f:.061-.014*f));
+      point.addScaledVector(cross,-Math.cos(angle)*(child?.093-.025*f:.061-.014*f));
      }
      if(clip.segment>=2&&j<=4)point.copy(knee);
     }
@@ -232,7 +234,8 @@ export function wardrobe(root,meshes,id,member){
     const t=j/34;
     let sample=j;
     if(!ride&&clip.segment<2){
-     if(night)sample=j*.34;
+     if(child)sample=j*.76;
+     else if(night)sample=j*.34;
      else if(scholar&&id==='li'&&member===0||scribe&&member===0)sample=j*.9;
     }
     const lo=Math.floor(sample),frac=sample-lo;
@@ -268,7 +271,7 @@ export function wardrobe(root,meshes,id,member){
    for(let j=0;j<rows.length;j++){
     const start=offset+rows[j]*48;
     center.set(0,0,0);for(let k=0;k<48;k+=4)center.add(at(a,start+k));center.divideScalar(12);
-    const widen=(official?1.19:scribe?1.01:night?.93:1.1)*(j===11?1.055:1);
+    const widen=(child?1.17:official?1.19:scribe?1.01:night?.93:1.1)*(j===11?1.055:1);
     for(let k=0;k<around;k++){
      const q=nodes[j*around+k];at(q,start+Math.round(k*48/around));
      q.sub(center).multiplyScalar(widen);
