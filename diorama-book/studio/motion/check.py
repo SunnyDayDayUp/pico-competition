@@ -48,18 +48,13 @@ with sync_playwright() as p:
     if a==0:
      seek.evaluate('(el)=>{el.value=26;el.dispatchEvent(new Event("input",{bubbles:true}))}')
      page.locator('#linked-preview canvas').screenshot(path=out/f'walk-{i}-{v}.png')
-     if i==4 and 'silk' in sys.argv:
-      from PIL import Image
-      import io
-      click('#linked-preview [data-view=oblique]')
-      images=[]
-      for f in range(0,n,2):
-       seek.evaluate('(el,v)=>{el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}))}',f)
-       img=Image.open(io.BytesIO(page.locator('#linked-preview canvas').screenshot()))
-       w,h=img.size
-       images.append(img.crop((w//2-258,0,w//2+258,h)).convert("RGB"))
-      images[0].save(out/'披帛走路.gif',save_all=True,append_images=images[1:],duration=[70,60,70]*13,loop=0)
      seek.evaluate('(el)=>{el.value=15;el.dispatchEvent(new Event("input",{bubbles:true}))}')
+    if i==4 and a==1:
+     assert '披帛' not in page.locator('#linked-preview').inner_text()
+     seek.evaluate('(el)=>{el.value=40;el.dispatchEvent(new Event("input",{bubbles:true}))}')
+     for angle in ['back','side','oblique']:
+      click('#linked-preview [data-view='+angle+']')
+      page.locator('#linked-preview canvas').screenshot(path=out/('wife-bow41-'+angle+'.png'))
     if a==1:
      seek.evaluate('(el)=>{el.value=101;el.dispatchEvent(new Event("input",{bubbles:true}))}')
      page.locator('#linked-preview canvas').screenshot(path=out/f'bow-{i}-{v}.png')

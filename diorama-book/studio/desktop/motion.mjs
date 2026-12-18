@@ -103,7 +103,7 @@ export function motionPlayer({el,opts,scene,model,meshes,camera,controls,render,
   const o=p(0),up=p(3).sub(o).normalize(),z=p(2).sub(o).normalize(),x=vec().crossVectors(up,z).normalize();
   z.crossVectors(x,up);head.matrix.makeBasis(x,up,z).setPosition(o);head.matrixWorldNeedsUpdate=true;
   seek.value=j;out.textContent=(j+1)+' / '+clip.frames+' 帧';
-  clothes.update(a,o,j);
+  clothes.update(a,o);
   root.updateMatrixWorld(true);
   if(follow){
    const delta=vec().setFromMatrixPosition(head.matrixWorld).add(vec().set(0,.14*scale,0)).sub(controls.target);
@@ -166,7 +166,7 @@ export function motionPlayer({el,opts,scene,model,meshes,camera,controls,render,
    model.visible=false;root.visible=true;
    paint(settings);draw(still?101:0);view(still?'default':i===2?'side':'oblique');
    if(still){clock.hidden=true;msg.textContent='';return}
-   msg.textContent=id==='wife'?'高髻花钗 · 橙衫朱裙 · 青绿披帛':'原衣身与纸纹 · 袖摆随动作变形';
+   msg.textContent=id==='wife'?'高髻花钗 · 橙衫朱裙':'原衣身与纸纹 · 袖摆随动作变形';
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)start();
   }catch(e){if(token===generation){reset();msg.textContent='载入失败，请重试';console.error(e)}}
  }

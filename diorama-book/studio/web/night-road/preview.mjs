@@ -1,3 +1,5 @@
+import {dream} from './dream.mjs'
+import {moonBreeze} from './breeze.mjs'
 import {foreground,outcrops} from './foreground.mjs'
 import {passGeometry,travelClock} from './pass.mjs'
 import {mountains,oldPine} from './landforms.mjs'
@@ -162,7 +164,7 @@ async function awaitReady(){
   if(x>775||v<700||abs(v-(x*.15+643))<45||x<370&&v<704)continue
   for(let j=0;j<8;j++)leaf(pt(x+jitter()*28,v,0),rand()*26,5+rand()*22,3,0x485269,0xcfbfaa)
  }
- flush('芒草与地被')
+ const reeds=flush('芒草与地被')
  // Fan-folded stone wedges, with a warm cut edge on the lit facets.
  function crag(x,v,w,h,lean){
   const n=11
@@ -199,6 +201,9 @@ async function awaitReady(){
   #include <colorspace_fragment>
   }`}))
  moon.position.copy(lifted(1300,94,203));scene.add(moon)
+ const magic=dream(scene,moon,pt)
+ const breeze=moonBreeze(scene,reeds,moon,renderer,camera)
+ let windTime=0,windOn=true
  scene.add(new T.HemisphereLight(0xfff5ed,0x9da8cd,1.5))
  const key=new T.DirectionalLight(0xffddbd,2.1);key.position.set(-3,5,2);scene.add(key)
  const rim=new T.DirectionalLight(0xcbdfff,1.45);rim.position.set(1,3,-4);scene.add(rim)
@@ -277,7 +282,7 @@ async function awaitReady(){
   }
   paint()
  }
- function paint(){renderer.render(scene,camera)}
+ function paint(){magic.set(windTime,lamp,!empty);breeze.set(windTime);renderer.render(scene,camera)}
  const views={reset:[0,S,C],front:[0,.19,.982],side:[.93,.33,.18],top:[0,1,.001],near:[0,.25,.97]}
  let viewName='front'
  function view(id){
@@ -305,19 +310,37 @@ async function awaitReady(){
  }
  $('#empty').onclick=e=>{closeRef();empty=!empty;e.target.classList.toggle('on',empty);pose(now)}
  $('#caption').onclick=e=>{closeRef();captions=!captions;e.target.classList.toggle('on',captions);pose(now)}
- seek.oninput=()=>{closeRef();running=false;pose(now=+seek.value)}
- let raf
+ seek.oninput=()=>{closeRef();running=false;windTime=now=+seek.value;pose(now)}
+ const dreamButton=$('#dream')
+ let dreamOn=true
+ dreamButton.onclick=()=>{
+  closeRef();dreamOn=!dreamOn;magic.enable(dreamOn)
+  dreamButton.classList.toggle('on',dreamOn)
+  dreamButton.setAttribute('aria-pressed',String(dreamOn));paint()
+ }
+ const windButton=$('#breeze')
+ windButton.onclick=()=>{
+  closeRef();windOn=!windOn;breeze.enable(windOn)
+  windButton.classList.toggle('on',windOn)
+  windButton.setAttribute('aria-pressed',String(windOn));paint()
+ }
+ let idleStamp=0
  function tick(stamp){
-  if(!running)return
-  now=Math.min(22,now+(stamp-last)/1000);last=stamp
-  running=now<22;pose(now);if(running)raf=requestAnimationFrame(tick)
+  requestAnimationFrame(tick)
+  if(running){
+   now=Math.min(22,now+Math.max(0,stamp-last)/1000);last=stamp
+   windTime=now;running=now<22;idleStamp=stamp;pose(now)
+  }else if(now===22 && (windOn||dreamOn) && img.hidden && stamp-idleStamp>=33){
+   windTime=(windTime+Math.min(80,stamp-idleStamp)/1000)%22
+   idleStamp=stamp;paint()
+  }else if(now!==22 || (!windOn&&!dreamOn) || !img.hidden)idleStamp=stamp
  }
  play.onclick=()=>{
-  closeRef();cancelAnimationFrame(raf);running=!running
-  if(now>=22)now=0
-
-  last=performance.now();pose(now);if(running)raf=requestAnimationFrame(tick)
+  closeRef();running=!running
+  if(now>=22){now=0;windTime=0}
+  last=performance.now();pose(now)
  }
+ requestAnimationFrame(tick)
  resize();pose(now);view('reset');play.disabled=false
  }catch(e){console.error(e);$('aside').textContent='景观加载失败 · '+e.message}
 }

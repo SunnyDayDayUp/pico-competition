@@ -162,7 +162,7 @@ export function wardrobe(root,meshes,id,member){
   },ride?.34:.65,.36,!ride));
  }
  const waist=V(),axis=V(),rot=new T.Quaternion(),p=V(),center=V(),a=V(),b=V(),d=V();
- function update(src,neckAt,frame=0){
+ function update(src,neckAt){
   const at=(v,i)=>v.fromBufferAttribute(src,i);
   waist.set(0,0,0);for(let k=0;k<64;k++)waist.add(at(p,skirt+k));waist.divideScalar(64);
   axis.copy(neckAt).sub(waist);
@@ -308,7 +308,7 @@ export function wardrobe(root,meshes,id,member){
    const pos=geometry.attributes.position;
    nodes.forEach((v,i)=>pos.setXYZ(i,v.x,v.y,v.z));pos.needsUpdate=true;
   }
-  finery?.update(waist,rot,axis,h,sleeves,around,clip,panels,frame);
+  finery?.update(waist,rot,h,clip);
  }
  return {bare:feet.length===2,bind,update,paint(tint){finery?.paint(tint);paper.color.copy(baseMaterial.color).multiply(tint)}};
 }

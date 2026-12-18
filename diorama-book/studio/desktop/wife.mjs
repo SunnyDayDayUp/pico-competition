@@ -97,93 +97,15 @@ export function dress(parent,paper){
   if(front>12&&j>=12)return skin;
   return orange;
  });
- // One open, double-sided layer. Adjacent strips share identical edge samples.
- const width=12;
- function silk(name,rows){
-  const geo=new T.PlaneGeometry(1,1,width,rows),pos=geo.attributes.position;
-  const mat=fabric(0xaab58a).clone();
-  Object.assign(mat,{side:T.DoubleSide,transparent:true,opacity:.81,depthWrite:false,vertexColors:true,flatShading:false});
-  const colors=[];
-  for(let j=0;j<=rows;j++)for(let k=0;k<=width;k++){
-   const edge=k===0||k===width;
-   colors.push(...(edge?[1.45,1.02,.79]:[1,1,1]));
-  }
-  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  const mesh=new T.Mesh(geo,mat);mesh.name=geo.name=name;mesh.frustumCulled=false;parent.add(mesh);
-  return fn=>{
-   mat.color.copy(fabric(0xaab58a).color);
-   for(let j=0;j<=rows;j++)for(let k=0;k<=width;k++){
-    const p=fn(j,k,k/width*2-1);
-    pos.setXYZ(j*(width+1)+k,p.x,p.y,p.z);
-   }
-   pos.needsUpdate=true;geo.computeVertexNormals();
-  };
- }
- const scarves=[0,1].map(i=>silk('wife-silk-'+i,32));
- const back=silk('wife-back-silk',40);
  const knots=[-1,1].map((s,i)=>loft('wife-knot-'+i,8,6,()=>gold));
  const bindings=[-1,1].map((s,i)=>loft('wife-tie-'+i,6,10,()=>0xe4a957));
  return {paint(tint){for(const [c,m] of mats)m.color.setHex(c).multiply(c===skin?new T.Color(0xffffff):tint)},
- update(waist,rotation,axis,height,sleeves,around,clip,panels,frame){
+ update(waist,rotation,height,clip){
   const transform=p=>{p.y*=height/.529;const t=T.MathUtils.smoothstep(p.y,0,.32);return p.lerp(p.clone().applyQuaternion(rotation),t).add(waist)};
   bodice((j,k,a)=>{const [y,x,z]=levels[j];return transform(V(Math.sin(a)*x,y,z*Math.cos(a)))});
-  const guards=[],ends=[],ride=clip.segment===2,low=clip.segment>=3;
+  const ride=clip.segment===2,low=clip.segment>=3;
   for(let side=0;side<2;side++){
-   const sign=side?-1:1,nodes=sleeves[side].nodes;
-   const elbow=V();
-   for(let k=0;k<around;k++)elbow.add(nodes[6*around+k]);
-   elbow.divideScalar(around);
-   const walking=clip.segment===0;
-   // Tangent planes of the moving sleeve bound its outer surface.
-   const planes=[];
-   for(const y of [-3,-1.5,-.8,-.4,0,.4,.8,1.5,3])for(const z of [-4,-2,-1,-.5,0,.5,1,2,4]){
-    let d=-Infinity;
-    for(const p of nodes)d=Math.max(d,sign*p.x+y*p.y+z*p.z);
-    planes.push({y,z,d});
-   }
-   const guard=(q,u)=>{
-    let outer=Infinity;
-    for(const p of planes)outer=Math.min(outer,p.d-p.y*q.y-p.z*q.z);
-    q.x=sign*Math.max(sign*q.x,outer+.029+.016*u);
-    return q;
-   };
-   guards.push(guard);
-   const edge=[],length=Math.max(.14,Math.min(ride?.69:.86,elbow.y-(ride?.94:.105)));
-   ends.push(edge);
-   // Sample earlier elbow positions relative to the pelvis, also when scrubbing.
-   const track=lag=>{
-    const base=Math.max(0,frame-lag)*clip.stride;
-    const start=clip.tags.indexOf(9)+side*1968+22*48;
-    let z=0;
-    for(let k=0;k<48;k+=6)z+=clip.pos[base+3*(start+k)+2];
-    return (z/8-clip.pos[base+3*clip.tags.indexOf(11)+2])*.0001;
-   };
-   const now=walking?track(0):0;
-   const lag=Array.from({length:25},(_,i)=>walking?track(Math.round(i*.4))-now:0);
-   scarves[side]((j,k,u)=>{
-    const t=Math.max(0,(j-8)/24),a=Math.min(1,j/8)*Math.PI/2;
-    const fold=Math.sin(7*u+3*t+.7*lag[24])*.011;
-    const q=elbow.clone();
-    q.y+=.103*Math.cos(a)+.017-.015*u*u-t*length+.036*u*t+.021*t*Math.sin(4*u);
-    q.x+=sign*((walking?.128:.048)+u*(.048+.035*t)+.024*Math.cos(a));
-    q.z+=-.036+(walking?.115:.168)*Math.sin(a)+fold+.036*t;
-    q.z+=walking?.92*lag[Math.max(0,j-8)]*t+.035*Math.sin(5*t+frame*.19+side*3.14)*t:.072*Math.sin(t*Math.PI);
-    q.x+=sign*(.016*Math.sin(5*t+u)+t*(walking?.032*Math.sin(frame*.19-4*t+side*3.14):-.048));
-    // Slide over the sleeve and skirt instead of crossing the cloth.
-    let bound=0;
-    for(const panel of panels)for(const p of panel.nodes){
-     const r2=.102**2-(p.y-q.y)**2-(p.z-q.z)**2;
-     if(r2>0)bound=Math.max(bound,sign*p.x+Math.sqrt(r2)-.045);
-    }
-    q.x=sign*Math.max(sign*q.x,bound+.015*u+.009);
-    guard(q,u);
-    if(j>8){
-     const pad=Math.exp(-((t-.26)**2)/.017);
-     q.x+=sign*pad*(walking?.055:low?.022:0);
-    }
-    if(!j)edge[k]=q;
-    return q;
-   });
+   const sign=side?-1:1;
    knots[side]((j,k,a)=>transform(V(sign*(.047+.008*j)+.016*Math.sin(a),.182-.007*j,.13+.016*Math.cos(a))));
    bindings[side]((j,k,a)=>{
     const t=j/9;
@@ -191,15 +113,5 @@ export function dress(parent,paper){
     return q;
    });
   }
-  const rear=waist.z-(ride?.48:low?.34:.37);
-  back((j,k,u)=>{
-   const t=j/40,s=Math.sin(Math.PI*t);
-   const left=ends[0][k],right=ends[1][k],q=left.clone().lerp(right,t);
-   const bottom=Math.max(waist.y+(ride?.135:low?.035:-.135),Math.max(left.y,right.y)-(ride?.135:.265));
-   q.x=waist.x+((t<.5?left:right).x-waist.x)*Math.abs(Math.cos(Math.PI*t));
-   q.z=T.MathUtils.lerp(q.z,rear+.014*Math.sin(7*u+2*t),s);
-   q.y+=s*(bottom-q.y-.062*u);
-   return guards[t<.5?0:1](q,u);
-  });
  }};
 }
